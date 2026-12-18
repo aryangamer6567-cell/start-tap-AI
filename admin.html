@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>START TAP Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f8f4;color:#183c2c}
+header{background:#08794f;color:white;padding:22px;font-size:24px;font-weight:bold}
+main{padding:25px;max-width:1100px;margin:auto}
+h1{margin-top:10px}
+p{color:#668174}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:25px}
+.card{background:white;padding:25px;border-radius:16px;box-shadow:0 4px 18px #0000000c}
+.card h3{color:#08794f;margin-top:0}
+.number{font-size:30px;font-weight:bold}
+button{background:#08794f;color:white;border:0;padding:13px 20px;border-radius:9px;font-weight:bold;cursor:pointer}
+.notice{background:#e1f5e9;padding:18px;border-radius:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<header>START TAP. | ADMIN</header>
+<main>
+<h1>Admin Dashboard</h1>
+<p>Welcome to your START TAP control panel.</p>
+
+<div class="cards">
+<div class="card"><h3>Total Resellers</h3><div class="number">0</div></div>
+<div class="card"><h3>Total Customers</h3><div class="number">0</div></div>
+<div class="card"><h3>Total Cards</h3><div class="number">0</div></div>
+<div class="card"><h3>Total Sales</h3><div class="number">₹0</div></div>
+</div>
+
+<div class="cards">
+<div class="card"><h3>Reseller Management</h3><p>Create and manage reseller accounts.</p><button>Manage Resellers</button></div>
+<div class="card"><h3>Customer Management</h3><p>View and manage business profiles.</p><button>Manage Customers</button></div>
+<div class="card"><h3>Card Management</h3><p>Manage NFC cards and QR codes.</p><button>Manage Cards</button></div>
+<div class="card"><h3>Sales & Stock</h3><p>Check sales, stock and transactions.</p><button>View Sales</button></div>
+</div>
+
+<div class="notice">
+<strong>START TAP Admin Panel</strong>
+<p>This is the first dashboard design. Secure admin login and live database will be connected in the next steps.</p>
+</div>
+</main>
+</body>
+</html>
