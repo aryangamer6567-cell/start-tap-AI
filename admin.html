@@ -4,46 +4,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>START TAP Admin</title>
+<title>START TAP | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f8f4;color:#183c2c}
-header{background:#08794f;color:white;padding:22px;font-size:24px;font-weight:bold}
-main{padding:25px;max-width:1100px;margin:auto}
-h1{margin-top:10px}
-p{color:#668174}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:25px}
-.card{background:white;padding:25px;border-radius:16px;box-shadow:0 4px 18px #0000000c}
-.card h3{color:#08794f;margin-top:0}
-.number{font-size:30px;font-weight:bold}
-button{background:#08794f;color:white;border:0;padding:13px 20px;border-radius:9px;font-weight:bold;cursor:pointer}
-.notice{background:#e1f5e9;padding:18px;border-radius:12px;margin-top:25px}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:#173b2c}
+button{cursor:pointer;border:0;font-weight:bold}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#064e37,#0b9b68)}
+.login{background:white;padding:35px;border-radius:22px;width:100%;max-width:410px;box-shadow:0 20px 60px #002d1c55}
+.logo{font-size:27px;font-weight:800;color:#08794f;margin-bottom:8px}
+.login p{color:#71847a}
+label{display:block;font-size:13px;font-weight:bold;margin:18px 0 7px}
+input{width:100%;padding:14px;border:1px solid #d7e3dc;border-radius:10px;font-size:15px}
+.primary{background:#08794f;color:white;padding:14px 20px;border-radius:10px;width:100%;margin-top:20px}
+.error{color:#c0392b;font-size:13px;margin-top:12px}
+.hidden{display:none!important}
+header{background:#08794f;color:white;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+header strong{font-size:21px}
+.logout{background:white;color:#08794f;padding:10px 15px;border-radius:9px}
+.layout{display:flex;min-height:calc(100vh - 62px)}
+aside{width:230px;background:#fff;padding:22px 14px;border-right:1px solid #e5eee8}
+.nav{display:block;width:100%;text-align:left;background:transparent;padding:14px;border-radius:10px;color:#456657;margin-bottom:7px;font-size:14px}
+.nav.active,.nav:hover{background:#e4f4eb;color:#08794f}
+main{padding:28px;width:100%;max-width:1250px;margin:auto}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0 0 8px;font-size:27px}
+.muted{color:#789087;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-top:25px}
+.card{background:white;border:1px solid #e7eee9;border-radius:17px;padding:22px;box-shadow:0 5px 20px #163e2a08}
+.card h3{font-size:14px;color:#70877b;margin:0 0 15px}
+.number{font-size:30px;font-weight:800;color:#08794f}
+.section{margin-top:24px}
+.section h2{font-size:19px}
+.status{background:#e5f5eb;color:#08794f;padding:12px 15px;border-radius:11px;font-size:13px}
+.panel{background:white;border:1px solid #e7eee9;border-radius:16px;padding:22px;margin-top:20px}
+.panel p{color:#71847a;line-height:1.6}
+.refresh{background:#08794f;color:white;padding:11px 16px;border-radius:9px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #e8eee9}
+th{color:#648071}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}aside{width:185px}}
+@media(max-width:600px){header{padding:15px}header strong{font-size:17px}.layout{display:block}aside{width:100%;display:flex;overflow-x:auto;padding:9px;border-right:0;border-bottom:1px solid #e5eee8}.nav{white-space:nowrap;width:auto;margin:0 4px;padding:11px}main{padding:18px}.grid{gap:10px}.card{padding:16px}.number{font-size:25px}h1{font-size:23px}}
 </style>
 </head>
 <body>
-<header>START TAP. | ADMIN</header>
-<main>
-<h1>Admin Dashboard</h1>
-<p>Welcome to your START TAP control panel.</p>
 
-<div class="cards">
-<div class="card"><h3>Total Resellers</h3><div class="number">0</div></div>
-<div class="card"><h3>Total Customers</h3><div class="number">0</div></div>
-<div class="card"><h3>Total Cards</h3><div class="number">0</div></div>
-<div class="card"><h3>Total Sales</h3><div class="number">₹0</div></div>
-</div>
+<section id="loginScreen" class="login-wrap">
+  <div class="login">
+    <div class="logo">START TAP.</div>
+    <h2>Admin Login</h2>
+    <p>Sign in to your control panel.</p>
+    <form id="loginForm">
+      <label>Email Address</label>
+      <input id="email" type="email" placeholder="Admin email" required>
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Password" required>
+      <button class="primary" id="loginButton" type="submit">Login to Dashboard</button>
+      <div id="loginError" class="error"></div>
+    </form>
+  </div>
+</section>
 
-<div class="cards">
-<div class="card"><h3>Reseller Management</h3><p>Create and manage reseller accounts.</p><button>Manage Resellers</button></div>
-<div class="card"><h3>Customer Management</h3><p>View and manage business profiles.</p><button>Manage Customers</button></div>
-<div class="card"><h3>Card Management</h3><p>Manage NFC cards and QR codes.</p><button>Manage Cards</button></div>
-<div class="card"><h3>Sales & Stock</h3><p>Check sales, stock and transactions.</p><button>View Sales</button></div>
-</div>
+<section id="dashboard" class="hidden">
+  <header>
+    <strong>START TAP. | ADMIN</strong>
+    <button class="logout" id="logoutButton">Logout</button>
+  </header>
+  <div class="layout">
+    <aside>
+      <button class="nav active" data-page="overview">Dashboard</button>
+      <button class="nav" data-page="resellers">Resellers</button>
+      <button class="nav" data-page="customers">Customers</button>
+      <button class="nav" data-page="cards">Cards</button>
+      <button class="nav" data-page="sales">Sales & Stock</button>
+    </aside>
+    <main>
+      <div class="welcome">
+        <div>
+          <h1 id="pageTitle">Dashboard Overview</h1>
+          <div class="muted">Welcome to your START TAP control panel.</div>
+        </div>
+        <button class="refresh" id="refreshButton">Refresh Data</button>
+      </div>
 
-<div class="notice">
-<strong>START TAP Admin Panel</strong>
-<p>This is the first dashboard design. Secure admin login and live database will be connected in the next steps.</p>
-</div>
-</main>
+      <div id="overviewPage">
+        <div class="grid">
+          <div class="card"><h3>Total Resellers</h3><div class="number" id="resellerCount">—</div></div>
+          <div class="card"><h3>Total Customers</h3><div class="number" id="customerCount">—</div></div>
+          <div class="card"><h3>Total Cards</h3><div class="number" id="cardCount">—</div></div>
+          <div class="card"><h3>Published Cards</h3><div class="number" id="publishedCount">—</div></div>
+        </div>
+        <div class="section">
+          <div class="status">✓ Admin account verified. Secure database connection active.</div>
+        </div>
+        <div class="panel">
+          <h2>START TAP Admin Panel</h2>
+          <p>Manage your resellers, customers and digital business profiles from one place.</p>
+          <p id="dataMessage" class="muted">Loading database information...</p>
+        </div>
+      </div>
+
+      <div id="otherPage" class="hidden">
+        <div class="panel">
+          <h2 id="panelTitle">Management</h2>
+          <p id="panelText">This section will be connected in the next setup step.</p>
+          <div id="profileTable" class="table-wrap hidden">
+            <table>
+              <thead><tr><th>Business Name</th><th>Phone</th><th>Card Code</th><th>Published</th></tr></thead>
+              <tbody id="profileRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<script>
+const SUPABASE_URL = "https://hbcdohogjczyogsgzssc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginScreen = document.getElementById("loginScreen");
+const dashboard = document.getElementById("dashboard");
+const loginError = document.getElementById("loginError");
+
+async function showDashboard(user){
+  const {data: roleData,error: roleError} = await db
+    .from("user_roles")
+    .select("role,is_active")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(roleError || !roleData || roleData.role !== "admin" || !roleData.is_active){
+    await db.auth.signOut();
+    loginError.textContent = "Access denied. Active admin account required.";
+    loginScreen.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    return;
+  }
+
+  loginScreen.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  await loadDashboard();
+}
+
+async function loadDashboard(){
+  document.getElementById("dataMessage").textContent = "Loading database information...";
+
+  const [resellers,profiles,published] = await Promise.all([
+    db.from("user_roles").select("*",{count:"exact",head:true}).eq("role","reseller").eq("is_active",true),
+    db.from("profile").select("*",{count:"exact",head:true}),
+    db.from("profile").select("*",{count:"exact",head:true}).eq("is_published",true)
+  ]);
+
+  if(resellers.error || profiles.error || published.error){
+    document.getElementById("dataMessage").textContent =
+      "Could not load some counts. Please check database permissions.";
+    return;
+  }
+
+  document.getElementById("resellerCount").textContent = resellers.count ?? 0;
+  document.getElementById("customerCount").textContent = profiles.count ?? 0;
+  document.getElementById("cardCount").textContent = profiles.count ?? 0;
+  document.getElementById("publishedCount").textContent = published.count ?? 0;
+  document.getElementById("dataMessage").textContent =
+    "Database data updated successfully.";
+}
+
+async function loadProfiles(){
+  const {data,error} = await db.from("profile")
+    .select("business_name,phone,card_code,is_published")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    document.getElementById("profileRows").innerHTML =
+      "<tr><td colspan='4'>Unable to load records.</td></tr>";
+    return;
+  }
+
+  document.getElementById("profileRows").innerHTML = (data || []).map(item => `
+    <tr>
+      <td>${safe(item.business_name)}</td>
+      <td>${safe(item.phone)}</td>
+      <td>${safe(item.card_code)}</td>
+      <td>${item.is_published ? "Yes" : "No"}</td>
+    </tr>`).join("");
+}
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button = document.getElementById("loginButton");
+  button.disabled = true;
+  button.textContent = "Please wait...";
+  loginError.textContent = "";
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email:document.getElementById("email").value.trim(),
+    password:document.getElementById("password").value
+  });
+
+  button.disabled = false;
+  button.textContent = "Login to Dashboard";
+
+  if(error){
+    loginError.textContent = error.message;
+    return;
+  }
+  await showDashboard(data.user);
+});
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  dashboard.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+  document.getElementById("password").value = "";
+});
+
+document.getElementById("refreshButton").addEventListener("click",loadDashboard);
+
+document.querySelectorAll(".nav").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+
+    const page = button.dataset.page;
+    document.getElementById("overviewPage").classList.toggle("hidden",page !== "overview");
+    document.getElementById("otherPage").classList.toggle("hidden",page === "overview");
+
+    const titles = {
+      resellers:["Reseller Management","Reseller account management will be connected after the secure account-creation workflow is set up."],
+      customers:["Customer Management","Business profiles stored in your START TAP database."],
+      cards:["Card Management","Your digital card records are listed below."],
+      sales:["Sales & Stock","Sales tracking needs a separate sales and stock database table."]
+    };
+
+    if(page !== "overview"){
+      document.getElementById("pageTitle").textContent = titles[page][0];
+      document.getElementById("panelTitle").textContent = titles[page][0];
+      document.getElementById("panelText").textContent = titles[page][1];
+      const showTable = page === "customers" || page === "cards";
+      document.getElementById("profileTable").classList.toggle("hidden",!showTable);
+      if(showTable) await loadProfiles();
+    }else{
+      document.getElementById("pageTitle").textContent = "Dashboard Overview";
+    }
+  });
+});
+
+db.auth.getSession().then(async({data})=>{
+  if(data.session) await showDashboard(data.session.user);
+});
+</script>
 </body>
 </html>
