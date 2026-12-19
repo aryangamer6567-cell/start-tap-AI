@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,210 +7,566 @@
 <title>START TAP | Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f8f5;color:#173b2c}
-.hidden{display:none!important}button{cursor:pointer;border:0;font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f8f5;color:#173b2c}
+.hidden{display:none!important}
+button{cursor:pointer;border:0;font-weight:700}
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#064e37,#0b9b68)}
 .login{background:#fff;padding:34px;border-radius:22px;width:100%;max-width:420px;box-shadow:0 20px 60px #002d1c55}
-.logo{font-size:28px;font-weight:900;color:#08794f}.login p,.muted{color:#71847a;line-height:1.5}
+.logo{font-size:28px;font-weight:900;color:#08794f}
+.login p,.muted{color:#71847a;line-height:1.5}
 label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px}
-input{width:100%;padding:13px;border:1px solid #d7e3dc;border-radius:10px;font-size:15px}
+input,select{width:100%;padding:13px;border:1px solid #d7e3dc;border-radius:10px;font-size:15px;background:white}
 .primary,.action{background:#08794f;color:white;padding:13px 18px;border-radius:10px}
-.primary{width:100%;margin-top:20px}.error{color:#c0392b;font-size:13px;margin-top:12px}
+.primary{width:100%;margin-top:20px}
+.error{color:#c0392b;font-size:13px;margin-top:12px}
 .success{color:#08794f;font-size:13px;margin-top:12px}
 header{background:#08794f;color:white;padding:17px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-header strong{font-size:21px}.logout{background:white;color:#08794f;padding:10px 15px;border-radius:9px}
-.layout{display:flex;min-height:calc(100vh - 60px)}aside{width:225px;background:white;padding:20px 13px;border-right:1px solid #e5eee8}
+header strong{font-size:21px}
+.logout{background:white;color:#08794f;padding:10px 15px;border-radius:9px}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+aside{width:225px;background:white;padding:20px 13px;border-right:1px solid #e5eee8}
 .nav{display:block;width:100%;text-align:left;background:transparent;padding:13px;border-radius:10px;color:#456657;margin-bottom:6px}
 .nav.active,.nav:hover{background:#e4f4eb;color:#08794f}
-main{padding:27px;width:100%;max-width:1300px;margin:auto}.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0 0 8px;font-size:27px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+main{padding:27px;width:100%;max-width:1300px;margin:auto}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0 0 8px;font-size:27px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
 .card,.panel{background:white;border:1px solid #e7eee9;border-radius:16px;padding:21px;box-shadow:0 5px 20px #163e2a08}
-.card h3{font-size:14px;color:#70877b;margin:0 0 14px}.number{font-size:29px;font-weight:800;color:#08794f}
-.panel{margin-top:20px}.panel h2{margin:0 0 8px;font-size:20px}.panel p{color:#71847a;line-height:1.55}
+.card h3{font-size:14px;color:#70877b;margin:0 0 14px}
+.number{font-size:29px;font-weight:800;color:#08794f}
+.panel{margin-top:20px}
+.panel h2{margin:0 0 8px;font-size:20px}
+.panel p{color:#71847a;line-height:1.55}
 .status{background:#e5f5eb;color:#08794f;padding:12px 15px;border-radius:11px;font-size:13px;margin-top:20px}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
-.form-grid .wide{grid-column:1/-1}.action{margin-top:17px}.secondary{background:#e7f4ec;color:#08794f;padding:10px 14px;border-radius:9px}
-.table-wrap{overflow-x:auto;margin-top:16px}table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
-td,th{text-align:left;padding:12px;border-bottom:1px solid #e8eee9;vertical-align:top}th{color:#648071;background:#f8fbf9}
+.form-grid .wide{grid-column:1/-1}
+.action{margin-top:17px}
+.secondary{background:#e7f4ec;color:#08794f;padding:10px 14px;border-radius:9px}
+.table-wrap{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #e8eee9;vertical-align:top}
+th{color:#648071;background:#f8fbf9}
 .small{font-size:12px;color:#71847a;word-break:break-all}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}aside{width:185px}}
-@media(max-width:600px){header{padding:14px}header strong{font-size:17px}.layout{display:block}aside{width:100%;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid #e5eee8}.nav{white-space:nowrap;width:auto;margin:0 3px;padding:11px}main{padding:17px}.grid{gap:10px}.card,.panel{padding:15px}.number{font-size:25px}h1{font-size:23px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+@media(max-width:600px){
+header{padding:14px}
+header strong{font-size:17px}
+.layout{display:block}
+aside{width:100%;display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid #e5eee8}
+.nav{white-space:nowrap;width:auto;margin:0 3px;padding:11px}
+main{padding:17px}
+.grid{gap:10px}
+.card,.panel{padding:15px}
+.number{font-size:25px}
+h1{font-size:23px}
+.form-grid{grid-template-columns:1fr}
+.form-grid .wide{grid-column:auto}
+}
 </style>
 </head>
 <body>
+
 <section id="loginScreen" class="login-wrap">
-  <div class="login">
-    <div class="logo">START TAP.</div>
-    <h2>Admin Login</h2>
-    <p>Sign in to your START TAP control panel.</p>
-    <form id="loginForm">
-      <label>Email Address</label><input id="email" type="email" placeholder="Admin email" required>
-      <label>Password</label><input id="password" type="password" placeholder="Password" required>
-      <button class="primary" id="loginButton" type="submit">Login to Dashboard</button>
-      <div id="loginError" class="error"></div>
-    </form>
-  </div>
+<div class="login">
+<div class="logo">START TAP.</div>
+<h2>Admin Login</h2>
+<p>Sign in to your START TAP control panel.</p>
+<form id="loginForm">
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Admin email" required>
+<label>Password</label>
+<input id="password" type="password" placeholder="Password" required>
+<button class="primary" id="loginButton" type="submit">Login to Dashboard</button>
+<div id="loginError" class="error"></div>
+</form>
+</div>
 </section>
+
 <section id="dashboard" class="hidden">
-  <header><strong>START TAP. | ADMIN</strong><button class="logout" id="logoutButton">Logout</button></header>
-  <div class="layout">
-    <aside>
-      <button class="nav active" data-page="overview">Dashboard</button>
-      <button class="nav" data-page="resellers">Resellers</button>
-      <button class="nav" data-page="customers">Customers</button>
-      <button class="nav" data-page="cards">Cards</button>
-      <button class="nav" data-page="sales">Sales & Stock</button>
-    </aside>
-    <main>
-      <div class="welcome">
-        <div><h1 id="pageTitle">Dashboard Overview</h1><div class="muted">Welcome to your START TAP control panel.</div></div>
-        <button class="secondary" id="refreshButton">Refresh Data</button>
-      </div>
-      <div id="overviewPage">
-        <div class="grid">
-          <div class="card"><h3>Total Resellers</h3><div class="number" id="resellerCount">—</div></div>
-          <div class="card"><h3>Total Customers / Profiles</h3><div class="number" id="customerCount">—</div></div>
-          <div class="card"><h3>Total Card Profiles</h3><div class="number" id="cardCount">—</div></div>
-          <div class="card"><h3>Published Profiles</h3><div class="number" id="publishedCount">—</div></div>
-        </div>
-        <div class="status">✓ Admin account verified. Database connection established.</div>
-        <div class="panel"><h2>START TAP Admin Panel</h2><p>Manage resellers, customers and digital business profiles from one place.</p><p id="dataMessage" class="muted">Loading database information...</p></div>
-      </div>
-      <div id="otherPage" class="hidden">
-        <div id="resellerSection" class="panel hidden">
-          <h2>Create New Reseller</h2>
-          <p>Create a reseller login. The temporary password should be shared securely with that reseller.</p>
-          <form id="resellerForm" class="form-grid">
-            <div><label>Reseller Name</label><input id="resellerName" type="text" placeholder="Full name" required></div>
-            <div><label>Reseller Email</label><input id="resellerEmail" type="email" placeholder="name@example.com" required></div>
-            <div class="wide"><label>Temporary Password (minimum 8 characters)</label><input id="resellerPassword" type="password" minlength="8" placeholder="Create a strong password" required></div>
-            <div class="wide"><button class="action" id="createResellerButton" type="submit">Create Reseller Account</button></div>
-          </form>
-          <div id="resellerMessage" aria-live="polite"></div>
-          <div class="table-wrap">
-            <h3>Reseller Accounts</h3>
-            <table><thead><tr><th>User ID</th><th>Role</th><th>Status</th></tr></thead><tbody id="resellerRows"><tr><td colspan="3">Loading resellers...</td></tr></tbody></table>
-          </div>
-        </div>
-        <div id="generalSection" class="panel hidden">
-          <h2 id="panelTitle">Management</h2><p id="panelText"></p>
-          <div id="profileTable" class="table-wrap hidden">
-            <table><thead><tr><th>Business Name</th><th>Phone</th><th>Card Code</th><th>Published</th></tr></thead><tbody id="profileRows"></tbody></table>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
+<header>
+<strong>START TAP. | ADMIN</strong>
+<button class="logout" id="logoutButton">Logout</button>
+</header>
+
+<div class="layout">
+<aside>
+<button class="nav active" data-page="overview">Dashboard</button>
+<button class="nav" data-page="resellers">Resellers</button>
+<button class="nav" data-page="customers">Customers</button>
+<button class="nav" data-page="cards">Cards</button>
+<button class="nav" data-page="sales">Sales & Stock</button>
+</aside>
+
+<main>
+<div class="welcome">
+<div>
+<h1 id="pageTitle">Dashboard Overview</h1>
+<div class="muted">Welcome to your START TAP control panel.</div>
+</div>
+<button class="secondary" id="refreshButton">Refresh Data</button>
+</div>
+
+<div id="overviewPage">
+<div class="grid">
+<div class="card"><h3>Total Resellers</h3><div class="number" id="resellerCount">—</div></div>
+<div class="card"><h3>Total Customers / Profiles</h3><div class="number" id="customerCount">—</div></div>
+<div class="card"><h3>Total Physical Cards</h3><div class="number" id="cardCount">—</div></div>
+<div class="card"><h3>Published Profiles</h3><div class="number" id="publishedCount">—</div></div>
+</div>
+<div class="status">✓ Admin account verified. Database connection established.</div>
+<div class="panel">
+<h2>START TAP Admin Panel</h2>
+<p>Manage resellers, customers, physical cards and digital business profiles from one place.</p>
+<p id="dataMessage" class="muted">Loading database information...</p>
+</div>
+</div>
+
+<div id="otherPage" class="hidden">
+
+<div id="resellerSection" class="panel hidden">
+<h2>Create New Reseller</h2>
+<p>Create a reseller login. The temporary password should be shared securely with that reseller.</p>
+<form id="resellerForm" class="form-grid">
+<div>
+<label>Reseller Name</label>
+<input id="resellerName" type="text" placeholder="Full name" required>
+</div>
+<div>
+<label>Reseller Email</label>
+<input id="resellerEmail" type="email" placeholder="name@example.com" required>
+</div>
+<div class="wide">
+<label>Temporary Password (minimum 8 characters)</label>
+<input id="resellerPassword" type="password" minlength="8" placeholder="Create a strong password" required>
+</div>
+<div class="wide">
+<button class="action" id="createResellerButton" type="submit">Create Reseller Account</button>
+</div>
+</form>
+<div id="resellerMessage" aria-live="polite"></div>
+<div class="table-wrap">
+<h3>Reseller Accounts</h3>
+<table>
+<thead><tr><th>User ID</th><th>Role</th><th>Status</th></tr></thead>
+<tbody id="resellerRows"><tr><td colspan="3">Loading resellers...</td></tr></tbody>
+</table>
+</div>
+</div>
+
+<div id="generalSection" class="panel hidden">
+<h2 id="panelTitle">Management</h2>
+<p id="panelText"></p>
+
+<div id="profileTable" class="table-wrap hidden">
+<table>
+<thead>
+<tr><th>Business Name</th><th>Phone</th><th>Card Code</th><th>Published</th></tr>
+</thead>
+<tbody id="profileRows"></tbody>
+</table>
+</div>
+
+<div id="cardManager" class="hidden">
+
+<div class="panel">
+<h2>Add New Physical Card</h2>
+<p>Register a physical START TAP card by entering its unique card code.</p>
+<form id="addCardForm">
+<label>Unique Card Code</label>
+<input id="newCardCode" type="text" placeholder="Example: ST1001" required>
+<button class="action" id="addCardButton" type="submit">Add Card</button>
+</form>
+<div id="addCardMessage" aria-live="polite"></div>
+</div>
+
+<div class="panel">
+<h2>Assign Card to Customer</h2>
+<p>Select an available card and connect it to a customer profile.</p>
+<form id="assignCardForm">
+<label>Select Card</label>
+<select id="assignCardCode" required>
+<option value="">Select an available card</option>
+</select>
+
+<label>Select Customer Profile</label>
+<select id="assignProfileId" required>
+<option value="">Select a customer</option>
+</select>
+
+<button class="action" id="assignCardButton" type="submit">Assign Card</button>
+</form>
+<div id="assignCardMessage" aria-live="polite"></div>
+</div>
+
+<div class="panel">
+<h2>Physical Card Inventory</h2>
+<p>All registered cards and their assignment status.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Card Code</th><th>Customer</th><th>Status</th><th>Created</th></tr>
+</thead>
+<tbody id="cardRows">
+<tr><td colspan="4">Loading cards...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</main>
+</div>
 </section>
+
 <script>
 const SUPABASE_URL = "https://hbcdohogjczyogsgzssc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const loginScreen = document.getElementById("loginScreen");
 const dashboard = document.getElementById("dashboard");
 const loginError = document.getElementById("loginError");
 
 async function showDashboard(user) {
-  const {data: roleData,error: roleError} = await db.from("user_roles")
-    .select("role,is_active").eq("user_id",user.id).maybeSingle();
-  if(roleError || !roleData || roleData.role !== "admin" || !roleData.is_active) {
-    await db.auth.signOut();
-    loginError.textContent = "Access denied. Active admin account required.";
-    loginScreen.classList.remove("hidden"); dashboard.classList.add("hidden"); return;
-  }
-  loginScreen.classList.add("hidden"); dashboard.classList.remove("hidden");
-  await loadDashboard();
+const {data:roleData,error:roleError} = await db.from("user_roles")
+.select("role,is_active").eq("user_id",user.id).maybeSingle();
+
+if(roleError || !roleData || roleData.role !== "admin" || !roleData.is_active) {
+await db.auth.signOut();
+loginError.textContent = "Access denied. Active admin account required.";
+loginScreen.classList.remove("hidden");
+dashboard.classList.add("hidden");
+return;
 }
+
+loginScreen.classList.add("hidden");
+dashboard.classList.remove("hidden");
+await loadDashboard();
+}
+
 async function loadDashboard() {
-  document.getElementById("dataMessage").textContent = "Loading database information...";
-  const [resellers,profiles,published] = await Promise.all([
-    db.from("user_roles").select("*",{count:"exact",head:true}).eq("role","reseller"),
-    db.from("profile").select("*",{count:"exact",head:true}),
-    db.from("profile").select("*",{count:"exact",head:true}).eq("is_published",true)
-  ]);
-  if(resellers.error || profiles.error || published.error) {
-    document.getElementById("dataMessage").textContent = "Some counts could not load. Check database permissions.";
-    return;
-  }
-  document.getElementById("resellerCount").textContent = resellers.count ?? 0;
-  document.getElementById("customerCount").textContent = profiles.count ?? 0;
-  document.getElementById("cardCount").textContent = profiles.count ?? 0;
-  document.getElementById("publishedCount").textContent = published.count ?? 0;
-  document.getElementById("dataMessage").textContent = "Database data updated successfully. Customer and card counts currently use the profile table.";
+document.getElementById("dataMessage").textContent = "Loading database information...";
+
+const [resellers,profiles,published,cards] = await Promise.all([
+db.from("user_roles").select("*",{count:"exact",head:true}).eq("role","reseller"),
+db.from("profile").select("*",{count:"exact",head:true}),
+db.from("profile").select("*",{count:"exact",head:true}).eq("is_published",true),
+db.from("cards").select("*",{count:"exact",head:true})
+]);
+
+if(resellers.error || profiles.error || published.error || cards.error) {
+document.getElementById("dataMessage").textContent = "Some counts could not load. Check database permissions.";
+return;
 }
-async function loadProfiles() {
-  const {data,error} = await db.from("profile")
-    .select("business_name,phone,card_code,is_published").order("created_at",{ascending:false});
-  const rows = document.getElementById("profileRows");
-  if(error) { rows.innerHTML = "<tr><td colspan='4'>Unable to load records. Check permissions.</td></tr>"; return; }
-  rows.innerHTML = (data || []).map(item => `<tr><td>${safe(item.business_name)}</td><td>${safe(item.phone)}</td><td>${safe(item.card_code)}</td><td>${item.is_published ? "Yes" : "No"}</td></tr>`).join("") || "<tr><td colspan='4'>No records yet.</td></tr>";
+
+document.getElementById("resellerCount").textContent = resellers.count ?? 0;
+document.getElementById("customerCount").textContent = profiles.count ?? 0;
+document.getElementById("cardCount").textContent = cards.count ?? 0;
+document.getElementById("publishedCount").textContent = published.count ?? 0;
+document.getElementById("dataMessage").textContent = "Database data updated successfully.";
 }
-async function loadResellers() {
-  const rows = document.getElementById("resellerRows");
-  rows.innerHTML = "<tr><td colspan='3'>Loading...</td></tr>";
-  const {data,error} = await db.from("user_roles").select("user_id,role,is_active,created_at").eq("role","reseller").order("created_at",{ascending:false});
-  if(error) { rows.innerHTML = `<tr><td colspan="3">${safe(error.message)}</td></tr>`; return; }
-  rows.innerHTML = (data || []).map(item => `<tr><td class="small">${safe(item.user_id)}</td><td>${safe(item.role)}</td><td>${item.is_active ? "Active" : "Inactive"}</td></tr>`).join("") || "<tr><td colspan='3'>No resellers created yet.</td></tr>";
-}
+
 function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
+async function loadProfiles() {
+const rows = document.getElementById("profileRows");
+const {data,error} = await db.from("profile")
+.select("business_name,phone,card_code,is_published")
+.order("created_at",{ascending:false});
+
+if(error) {
+rows.innerHTML = "<tr><td colspan='4'>Unable to load records. Check permissions.</td></tr>";
+return;
+}
+
+rows.innerHTML = (data || []).map(item =>
+`<tr><td>${safe(item.business_name)}</td><td>${safe(item.phone)}</td><td>${safe(item.card_code)}</td><td>${item.is_published ? "Yes" : "No"}</td></tr>`
+).join("") || "<tr><td colspan='4'>No records yet.</td></tr>";
+}
+
+async function loadResellers() {
+const rows = document.getElementById("resellerRows");
+rows.innerHTML = "<tr><td colspan='3'>Loading...</td></tr>";
+
+const {data,error} = await db.from("user_roles")
+.select("user_id,role,is_active,created_at")
+.eq("role","reseller").order("created_at",{ascending:false});
+
+if(error) {
+rows.innerHTML = `<tr><td colspan="3">${safe(error.message)}</td></tr>`;
+return;
+}
+
+rows.innerHTML = (data || []).map(item =>
+`<tr><td class="small">${safe(item.user_id)}</td><td>${safe(item.role)}</td><td>${item.is_active ? "Active" : "Inactive"}</td></tr>`
+).join("") || "<tr><td colspan='3'>No resellers created yet.</td></tr>";
+}
+
+async function loadCardOptions() {
+const cardSelect = document.getElementById("assignCardCode");
+const profileSelect = document.getElementById("assignProfileId");
+
+cardSelect.innerHTML = '<option value="">Select an available card</option>';
+profileSelect.innerHTML = '<option value="">Select a customer</option>';
+
+const [cards,profiles] = await Promise.all([
+db.from("cards").select("card_code").is("profile_id",null).order("created_at",{ascending:false}),
+db.from("profile").select("id,business_name").order("created_at",{ascending:false})
+]);
+
+if(cards.error) {
+document.getElementById("assignCardMessage").textContent = "Could not load cards: " + cards.error.message;
+} else {
+(cards.data || []).forEach(card => {
+const option = document.createElement("option");
+option.value = card.card_code;
+option.textContent = card.card_code;
+cardSelect.appendChild(option);
+});
+}
+
+if(profiles.error) {
+document.getElementById("assignCardMessage").textContent = "Could not load customers: " + profiles.error.message;
+} else {
+(profiles.data || []).forEach(profile => {
+const option = document.createElement("option");
+option.value = profile.id;
+option.textContent = profile.business_name + " (ID: " + profile.id + ")";
+profileSelect.appendChild(option);
+});
+}
+}
+
+async function loadCards() {
+const rows = document.getElementById("cardRows");
+rows.innerHTML = "<tr><td colspan='4'>Loading cards...</td></tr>";
+
+const {data,error} = await db.from("cards")
+.select("card_code,profile_id,created_at,profile:profile_id(business_name)")
+.order("created_at",{ascending:false});
+
+if(error) {
+rows.innerHTML = `<tr><td colspan="4">Unable to load cards: ${safe(error.message)}</td></tr>`;
+return;
+}
+
+rows.innerHTML = (data || []).map(card => {
+const customer = card.profile?.business_name || "Not assigned";
+const status = card.profile_id ? "Assigned" : "Available";
+return `<tr>
+<td><strong>${safe(card.card_code)}</strong></td>
+<td>${safe(customer)}</td>
+<td>${status}</td>
+<td>${card.created_at ? new Date(card.created_at).toLocaleDateString() : ""}</td>
+</tr>`;
+}).join("") || "<tr><td colspan='4'>No physical cards registered yet.</td></tr>";
+
+await loadCardOptions();
+}
+
+document.getElementById("addCardForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const button = document.getElementById("addCardButton");
+const message = document.getElementById("addCardMessage");
+const code = document.getElementById("newCardCode").value.trim().toUpperCase();
+
+if(!code) return;
+
+button.disabled = true;
+button.textContent = "Adding...";
+message.className = "muted";
+message.textContent = "Please wait...";
+
+try {
+const {error} = await db.from("cards").insert({card_code:code});
+if(error) throw error;
+
+message.className = "success";
+message.textContent = "Card " + code + " added successfully.";
+document.getElementById("addCardForm").reset();
+await loadCards();
+await loadDashboard();
+} catch(error) {
+message.className = "error";
+message.textContent = "Could not add card: " + (error.message || "Unknown error");
+} finally {
+button.disabled = false;
+button.textContent = "Add Card";
+}
+});
+
+document.getElementById("assignCardForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const button = document.getElementById("assignCardButton");
+const message = document.getElementById("assignCardMessage");
+const cardCode = document.getElementById("assignCardCode").value;
+const profileId = document.getElementById("assignProfileId").value;
+
+if(!cardCode || !profileId) return;
+
+button.disabled = true;
+button.textContent = "Assigning...";
+message.className = "muted";
+message.textContent = "Please wait...";
+
+try {
+const {data:profile,error:profileError} = await db.from("profile")
+.select("id,reseller_id,business_name").eq("id",profileId).single();
+
+if(profileError) throw profileError;
+
+const {error:cardError} = await db.from("cards")
+.update({profile_id:profile.id,reseller_id:profile.reseller_id})
+.eq("card_code",cardCode).is("profile_id",null);
+
+if(cardError) throw cardError;
+
+const {error:updateProfileError} = await db.from("profile")
+.update({card_code:cardCode}).eq("id",profile.id);
+
+if(updateProfileError) {
+message.className = "error";
+message.textContent = "Card was assigned in inventory, but the profile card code could not be updated: " + updateProfileError.message;
+await loadCards();
+return;
+}
+
+message.className = "success";
+message.textContent = cardCode + " successfully assigned to " + profile.business_name + ".";
+document.getElementById("assignCardForm").reset();
+await loadCards();
+await loadDashboard();
+
+} catch(error) {
+message.className = "error";
+message.textContent = "Could not assign card: " + (error.message || "Unknown error");
+} finally {
+button.disabled = false;
+button.textContent = "Assign Card";
+}
+});
+
 document.getElementById("loginForm").addEventListener("submit",async event=>{
-  event.preventDefault(); const button=document.getElementById("loginButton");
-  button.disabled=true; button.textContent="Please wait..."; loginError.textContent="";
-  try {
-    const {data,error}=await db.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
-    if(error) { loginError.textContent=error.message; return; }
-    await showDashboard(data.user);
-  } catch(e) { loginError.textContent=e.message || "Login failed."; }
-  finally { button.disabled=false; button.textContent="Login to Dashboard"; }
+event.preventDefault();
+const button = document.getElementById("loginButton");
+button.disabled = true;
+button.textContent = "Please wait...";
+loginError.textContent = "";
+
+try {
+const {data,error} = await db.auth.signInWithPassword({
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
 });
+if(error) {
+loginError.textContent = error.message;
+return;
+}
+await showDashboard(data.user);
+} catch(error) {
+loginError.textContent = error.message || "Login failed.";
+} finally {
+button.disabled = false;
+button.textContent = "Login to Dashboard";
+}
+});
+
 document.getElementById("logoutButton").addEventListener("click",async()=>{
-  await db.auth.signOut(); dashboard.classList.add("hidden"); loginScreen.classList.remove("hidden"); document.getElementById("password").value="";
+await db.auth.signOut();
+dashboard.classList.add("hidden");
+loginScreen.classList.remove("hidden");
+document.getElementById("password").value = "";
 });
+
 document.getElementById("refreshButton").addEventListener("click",async()=>{
-  await loadDashboard(); if(!document.getElementById("resellerSection").classList.contains("hidden")) await loadResellers();
-  if(!document.getElementById("profileTable").classList.contains("hidden")) await loadProfiles();
+await loadDashboard();
+if(!document.getElementById("resellerSection").classList.contains("hidden")) await loadResellers();
+if(!document.getElementById("profileTable").classList.contains("hidden")) await loadProfiles();
+if(!document.getElementById("cardManager").classList.contains("hidden")) await loadCards();
 });
+
 document.getElementById("resellerForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const button=document.getElementById("createResellerButton"), message=document.getElementById("resellerMessage");
-  button.disabled=true; button.textContent="Creating..."; message.className="muted"; message.textContent="Please wait...";
-  try {
-    const {data,error}=await db.functions.invoke("create-reseller",{body:{
-      name:document.getElementById("resellerName").value.trim(),
-      email:document.getElementById("resellerEmail").value.trim(),
-      password:document.getElementById("resellerPassword").value
-    }});
-    if(error) throw error;
-    if(data?.error) throw new Error(data.error);
-    message.className="success"; message.textContent="Reseller account created successfully.";
-    document.getElementById("resellerForm").reset();
-    await loadResellers(); await loadDashboard();
-  } catch(e) {
-    message.className="error"; message.textContent=e.message || "Could not create reseller. Check Edge Function deployment and logs.";
-  } finally { button.disabled=false; button.textContent="Create Reseller Account"; }
+event.preventDefault();
+
+const button = document.getElementById("createResellerButton");
+const message = document.getElementById("resellerMessage");
+button.disabled = true;
+button.textContent = "Creating...";
+message.className = "muted";
+message.textContent = "Please wait...";
+
+try {
+const {data,error} = await db.functions.invoke("create-reseller",{body:{
+name:document.getElementById("resellerName").value.trim(),
+email:document.getElementById("resellerEmail").value.trim(),
+password:document.getElementById("resellerPassword").value
+}});
+if(error) throw error;
+if(data?.error) throw new Error(data.error);
+
+message.className = "success";
+message.textContent = "Reseller account created successfully.";
+document.getElementById("resellerForm").reset();
+await loadResellers();
+await loadDashboard();
+} catch(error) {
+message.className = "error";
+message.textContent = error.message || "Could not create reseller. Check Edge Function deployment and logs.";
+} finally {
+button.disabled = false;
+button.textContent = "Create Reseller Account";
+}
 });
+
 document.querySelectorAll(".nav").forEach(button=>button.addEventListener("click",async()=>{
-  document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active")); button.classList.add("active");
-  const page=button.dataset.page, overview=page==="overview";
-  document.getElementById("overviewPage").classList.toggle("hidden",!overview);
-  document.getElementById("otherPage").classList.toggle("hidden",overview);
-  document.getElementById("resellerSection").classList.toggle("hidden",page!=="resellers");
-  document.getElementById("generalSection").classList.toggle("hidden",overview || page==="resellers");
-  const titles={customers:["Customer Management","Business profiles stored in your START TAP database."],cards:["Card Management","Card profile records are shown below. A separate physical inventory system is not connected yet."],sales:["Sales & Stock","Sales tracking needs a separate sales and stock database table."]};
-  if(overview) document.getElementById("pageTitle").textContent="Dashboard Overview";
-  else if(page==="resellers") { document.getElementById("pageTitle").textContent="Reseller Management"; await loadResellers(); }
-  else {
-    document.getElementById("pageTitle").textContent=titles[page][0];
-    document.getElementById("panelTitle").textContent=titles[page][0];
-    document.getElementById("panelText").textContent=titles[page][1];
-    const show=page==="customers" || page==="cards";
-    document.getElementById("profileTable").classList.toggle("hidden",!show);
-    if(show) await loadProfiles();
-  }
+document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+
+const page = button.dataset.page;
+const overview = page === "overview";
+
+document.getElementById("overviewPage").classList.toggle("hidden",!overview);
+document.getElementById("otherPage").classList.toggle("hidden",overview);
+document.getElementById("resellerSection").classList.toggle("hidden",page !== "resellers");
+document.getElementById("generalSection").classList.toggle("hidden",overview || page === "resellers");
+
+const titles = {
+customers:["Customer Management","Business profiles stored in your START TAP database."],
+cards:["Card Management","Register physical cards and assign them to customer profiles."],
+sales:["Sales & Stock","Sales tracking needs a separate sales and stock database table."]
+};
+
+if(overview) {
+document.getElementById("pageTitle").textContent = "Dashboard Overview";
+} else if(page === "resellers") {
+document.getElementById("pageTitle").textContent = "Reseller Management";
+await loadResellers();
+} else {
+document.getElementById("pageTitle").textContent = titles[page][0];
+document.getElementById("panelTitle").textContent = titles[page][0];
+document.getElementById("panelText").textContent = titles[page][1];
+
+const showProfiles = page === "customers";
+const showCards = page === "cards";
+
+document.getElementById("profileTable").classList.toggle("hidden",!showProfiles);
+document.getElementById("cardManager").classList.toggle("hidden",!showCards);
+
+if(showProfiles) await loadProfiles();
+if(showCards) await loadCards();
+}
 }));
-db.auth.getSession().then(async({data})=>{if(data.session) await showDashboard(data.session.user);});
+
+db.auth.getSession().then(async({data})=>{
+if(data.session) await showDashboard(data.session.user);
+});
 </script>
 </body>
 </html>
