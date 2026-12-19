@@ -12,21 +12,25 @@ body{margin:0;font-family:Arial,sans-serif;background:#f0f7f4;color:#173b30}
 header{background:linear-gradient(120deg,#075d43,#10a477);color:white;padding:24px}
 header h1{margin:0;font-size:27px}
 header p{margin:7px 0 0;color:#d8fff0}
-main{max-width:850px;margin:28px auto;padding:0 15px}
-.card{background:white;padding:25px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 22px #173b3010}
+main{max-width:950px;margin:28px auto;padding:0 15px}
+.card{background:white;padding:24px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 22px #173b3010}
 h2{margin-top:0;color:#08794f}
 label{display:block;font-weight:bold;margin:15px 0 7px}
 input{width:100%;padding:13px;border:1px solid #cbded4;border-radius:9px;font-size:15px}
-button{border:0;border-radius:9px;padding:13px 20px;background:#08794f;color:white;font-weight:bold;font-size:15px;cursor:pointer;margin-top:17px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#08794f;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:8px 5px 0 0}
 button:hover{background:#05613e}
 .secondary{background:#64756d}
+.editbtn{background:#1768a5}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#app,#creator{display:none}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .message{padding:12px;border-radius:8px;margin-top:14px;display:none;overflow-wrap:anywhere}
 .error{background:#ffe9e9;color:#a52222}
 .success{background:#e3f8ed;color:#12643d}
 .small{font-size:13px;color:#66776e;line-height:1.5}
-.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.profile-item{border:1px solid #dce9e1;border-radius:10px;padding:14px;margin:12px 0}
+.profile-item strong{font-size:16px}
+.profile-meta{font-size:13px;color:#66776e;margin-top:6px}
+#app,#creator{display:none}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:18px}}
 </style>
 </head>
@@ -48,7 +52,8 @@ button:hover{background:#05613e}
 <div id="loginMsg" class="message"></div>
 </section>
 
-<section class="card" id="app">
+<section id="app">
+<div class="card">
 <div class="toprow">
 <div>
 <h2>Welcome to START TAP</h2>
@@ -56,8 +61,23 @@ button:hover{background:#05613e}
 </div>
 <button class="secondary" onclick="logoutUser()">Logout</button>
 </div>
-<div id="creator">
-<h2>Create Business Multi-Link</h2>
+</div>
+
+<div class="card">
+<div class="toprow">
+<h2>Customer Profiles</h2>
+<button onclick="loadProfiles()">Refresh List</button>
+</div>
+<p class="small">Admin can see all profiles. Resellers can see only their own customers.</p>
+<div id="profileList">Loading profiles...</div>
+<div id="listMsg" class="message"></div>
+</div>
+
+<div class="card" id="creator">
+<div class="toprow">
+<h2 id="formTitle">Create Business Multi-Link</h2>
+<button class="secondary" id="newButton" onclick="newProfile()" style="display:none">Create New</button>
+</div>
 <p class="small">Enter the shop details. You can edit these details later.</p>
 
 <div class="grid">
@@ -106,10 +126,11 @@ button:hover{background:#05613e}
 <div id="resellerField" style="display:none">
 <label>Reseller User ID (optional)</label>
 <input id="reseller_id" placeholder="Reseller UUID">
-<p class="small">Admin can enter a reseller's User ID to assign this profile to them.</p>
+<p class="small">Admin can assign a new profile to a reseller using their User ID.</p>
 </div>
 
-<button onclick="saveProfile()">Save Multi-Link Profile</button>
+<button onclick="saveProfile()">Save Profile</button>
+<button class="secondary" onclick="clearForm()">Clear Form</button>
 <div id="saveMsg" class="message"></div>
 </div>
 </section>
@@ -118,138 +139,236 @@ button:hover{background:#05613e}
 <script>
 const SUPABASE_URL = "https://hbcdohogjczyogsgzssc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let currentUser = null;
 let currentRole = null;
+let editingId = null;
 
-function showMessage(id, message, type){
-  const el = document.getElementById(id);
-  el.textContent = message;
-  el.className = "message " + type;
-  el.style.display = "block";
+const fields = [
+"business_name","business_category","phone","whatsapp",
+"instagram","facebook","google_review","website",
+"youtube","business_address"
+];
+
+function showMessage(id,message,type){
+ const el=document.getElementById(id);
+ el.textContent=message;
+ el.className="message "+type;
+ el.style.display="block";
+}
+
+function hideMessage(id){
+ const el=document.getElementById(id);
+ el.style.display="none";
 }
 
 async function loginUser(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  if(!email || !password){
-    showMessage("loginMsg","Please enter email and password.","error");
-    return;
-  }
-
-  const {data,error} = await db.auth.signInWithPassword({email,password});
-  if(error){
-    showMessage("loginMsg",error.message,"error");
-    return;
-  }
-  await loadUser();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email || !password){
+  showMessage("loginMsg","Please enter email and password.","error");
+  return;
+ }
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  showMessage("loginMsg",error.message,"error");
+  return;
+ }
+ await loadUser();
 }
 
 async function loadUser(){
-  const {data:{user}} = await db.auth.getUser();
-  if(!user){
-    document.getElementById("login").style.display = "block";
-    document.getElementById("app").style.display = "none";
-    return;
-  }
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  document.getElementById("login").style.display="block";
+  document.getElementById("app").style.display="none";
+  return;
+ }
 
-  currentUser = user;
+ const {data:roleData,error}=await db
+  .from("user_roles")
+  .select("role,is_active")
+  .eq("user_id",user.id)
+  .maybeSingle();
 
-  const {data:roleData,error} = await db
-    .from("user_roles")
-    .select("role,is_active")
-    .eq("user_id",user.id)
-    .maybeSingle();
+ if(error || !roleData || !roleData.is_active ||
+    !["admin","reseller"].includes(roleData.role)){
+  await db.auth.signOut();
+  showMessage("loginMsg","This account does not have an active Admin or Reseller role.","error");
+  return;
+ }
 
-  if(error || !roleData || !roleData.is_active ||
-     !["admin","reseller"].includes(roleData.role)){
-    await db.auth.signOut();
-    showMessage("loginMsg","This account does not have an active Admin or Reseller role.","error");
-    return;
-  }
+ currentUser=user;
+ currentRole=roleData.role;
 
-  currentRole = roleData.role;
-  document.getElementById("login").style.display = "none";
-  document.getElementById("app").style.display = "block";
-  document.getElementById("creator").style.display = "block";
-  document.getElementById("userInfo").textContent =
-    user.email + " | Role: " + currentRole.toUpperCase();
+ document.getElementById("login").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("creator").style.display="block";
+ document.getElementById("userInfo").textContent=
+  user.email+" | Role: "+currentRole.toUpperCase();
 
-  document.getElementById("resellerField").style.display =
-    currentRole === "admin" ? "block" : "none";
+ document.getElementById("resellerField").style.display=
+  currentRole==="admin"?"block":"none";
+
+ await loadProfiles();
+}
+
+async function loadProfiles(){
+ const list=document.getElementById("profileList");
+ list.textContent="Loading profiles...";
+ hideMessage("listMsg");
+
+ const {data,error}=await db
+  .from("profile")
+  .select("id,business_name,phone,card_code,is_published,created_at")
+  .order("id",{ascending:false});
+
+ if(error){
+  list.textContent="";
+  showMessage("listMsg","Could not load profiles: "+error.message,"error");
+  return;
+ }
+
+ list.textContent="";
+ if(!data || data.length===0){
+  list.textContent="No customer profiles created yet.";
+  return;
+ }
+
+ data.forEach(profile=>{
+  const item=document.createElement("div");
+  item.className="profile-item";
+
+  const name=document.createElement("strong");
+  name.textContent=profile.business_name || "Unnamed Business";
+
+  const meta=document.createElement("div");
+  meta.className="profile-meta";
+  meta.textContent=
+   "Profile ID: "+profile.id+
+   " | Phone: "+(profile.phone || "Not added")+
+   " | Card: "+(profile.card_code || "Not attached")+
+   " | Published: "+(profile.is_published ? "Yes":"No");
+
+  const edit=document.createElement("button");
+  edit.className="editbtn";
+  edit.textContent="Edit Profile";
+  edit.addEventListener("click",()=>editProfile(profile.id));
+
+  item.appendChild(name);
+  item.appendChild(meta);
+  item.appendChild(edit);
+  list.appendChild(item);
+ });
+}
+
+async function editProfile(id){
+ hideMessage("saveMsg");
+ const {data,error}=await db
+  .from("profile")
+  .select("*")
+  .eq("id",id)
+  .single();
+
+ if(error){
+  showMessage("saveMsg","Could not open profile: "+error.message,"error");
+  return;
+ }
+
+ editingId=data.id;
+ fields.forEach(field=>{
+  document.getElementById(field).value=data[field] || "";
+ });
+
+ if(currentRole==="admin"){
+  document.getElementById("reseller_id").value=data.reseller_id || "";
+ }
+
+ document.getElementById("formTitle").textContent=
+  "Edit Profile #"+data.id;
+ document.getElementById("newButton").style.display="inline-block";
+ document.getElementById("creator").scrollIntoView({behavior:"smooth"});
+}
+
+function newProfile(){
+ editingId=null;
+ clearForm();
+ document.getElementById("formTitle").textContent="Create Business Multi-Link";
+ document.getElementById("newButton").style.display="none";
+}
+
+function clearForm(){
+ fields.forEach(field=>document.getElementById(field).value="");
+ if(currentRole==="admin") document.getElementById("reseller_id").value="";
+ hideMessage("saveMsg");
 }
 
 async function saveProfile(){
-  if(!currentUser || !currentRole) return;
+ if(!currentUser || !currentRole) return;
 
-  const businessName = document.getElementById("business_name").value.trim();
-  if(!businessName){
-    showMessage("saveMsg","Please enter the Business / Shop Name.","error");
-    return;
+ const businessName=document.getElementById("business_name").value.trim();
+ if(!businessName){
+  showMessage("saveMsg","Please enter the Business / Shop Name.","error");
+  return;
+ }
+
+ const profile={};
+ fields.forEach(field=>{
+  profile[field]=document.getElementById(field).value.trim() || null;
+ });
+
+ let result;
+
+ if(editingId!==null){
+  if(currentRole==="admin"){
+   profile.reseller_id=
+    document.getElementById("reseller_id").value.trim() || null;
+  }
+  result=await db.from("profile").update(profile).eq("id",editingId);
+ }else{
+  profile.created_by=currentUser.id;
+  profile.is_published=false;
+
+  if(currentRole==="reseller"){
+   profile.reseller_id=currentUser.id;
+  }else{
+   profile.reseller_id=
+    document.getElementById("reseller_id").value.trim() || null;
   }
 
-  let assignedReseller = null;
+  result=await db.from("profile").insert(profile);
+ }
 
-  if(currentRole === "reseller"){
-    assignedReseller = currentUser.id;
-  } else {
-    assignedReseller =
-      document.getElementById("reseller_id").value.trim() || null;
-  }
+ if(result.error){
+  showMessage("saveMsg","Could not save: "+result.error.message,"error");
+  return;
+ }
 
-  const profile = {
-    business_name: businessName,
-    business_category: document.getElementById("business_category").value.trim() || null,
-    phone: document.getElementById("phone").value.trim() || null,
-    whatsapp: document.getElementById("whatsapp").value.trim() || null,
-    instagram: document.getElementById("instagram").value.trim() || null,
-    facebook: document.getElementById("facebook").value.trim() || null,
-    google_review: document.getElementById("google_review").value.trim() || null,
-    website: document.getElementById("website").value.trim() || null,
-    youtube: document.getElementById("youtube").value.trim() || null,
-    business_address: document.getElementById("business_address").value.trim() || null,
-    reseller_id: assignedReseller,
-    created_by: currentUser.id,
-    is_published: false
-  };
+ showMessage("saveMsg",
+  editingId!==null?"Profile updated successfully!":"New profile saved successfully!",
+  "success");
 
-  const {data,error} = await db
-    .from("profile")
-    .insert(profile)
-    .select("id")
-    .single();
-
-  if(error){
-    showMessage("saveMsg","Could not save: " + error.message,"error");
-    return;
-  }
-
-  showMessage(
-    "saveMsg",
-    "Profile saved successfully! Profile ID: " + data.id +
-    ". Public page and QR/NFC connection will be added in the next step.",
-    "success"
-  );
-
-  document.querySelectorAll("#creator input").forEach(input=>{
-    if(input.id !== "reseller_id") input.value = "";
-  });
+ newProfile();
+ await loadProfiles();
 }
 
 async function logoutUser(){
-  await db.auth.signOut();
-  currentUser = null;
-  currentRole = null;
-  document.getElementById("app").style.display = "none";
-  document.getElementById("login").style.display = "block";
+ await db.auth.signOut();
+ currentUser=null;
+ currentRole=null;
+ editingId=null;
+ document.getElementById("app").style.display="none";
+ document.getElementById("login").style.display="block";
 }
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(event === "SIGNED_OUT"){
-    document.getElementById("app").style.display = "none";
-    document.getElementById("login").style.display = "block";
-  }
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  currentRole=null;
+  document.getElementById("app").style.display="none";
+  document.getElementById("login").style.display="block";
+ }
 });
 
 loadUser();
