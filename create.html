@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>START TAP | Multi-Link Creator</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f7f4;color:#173b30}
+header{background:linear-gradient(120deg,#075d43,#10a477);color:white;padding:24px}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0;color:#d8fff0}
+main{max-width:850px;margin:28px auto;padding:0 15px}
+.card{background:white;padding:25px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 22px #173b3010}
+h2{margin-top:0;color:#08794f}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input{width:100%;padding:13px;border:1px solid #cbded4;border-radius:9px;font-size:15px}
+button{border:0;border-radius:9px;padding:13px 20px;background:#08794f;color:white;font-weight:bold;font-size:15px;cursor:pointer;margin-top:17px}
+button:hover{background:#05613e}
+.secondary{background:#64756d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#app,#creator{display:none}
+.message{padding:12px;border-radius:8px;margin-top:14px;display:none;overflow-wrap:anywhere}
+.error{background:#ffe9e9;color:#a52222}
+.success{background:#e3f8ed;color:#12643d}
+.small{font-size:13px;color:#66776e;line-height:1.5}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<h1>START TAP</h1>
+<p>Business Multi-Link Creator</p>
+</header>
+
+<main>
+<section class="card" id="login">
+<h2>Admin / Reseller Login</h2>
+<p class="small">Login with your registered START TAP account.</p>
+<label>Email</label>
+<input id="email" type="email" placeholder="Enter your email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter your password">
+<button onclick="loginUser()">Login</button>
+<div id="loginMsg" class="message"></div>
+</section>
+
+<section class="card" id="app">
+<div class="toprow">
+<div>
+<h2>Welcome to START TAP</h2>
+<p id="userInfo" class="small"></p>
+</div>
+<button class="secondary" onclick="logoutUser()">Logout</button>
+</div>
+<div id="creator">
+<h2>Create Business Multi-Link</h2>
+<p class="small">Enter the shop details. You can edit these details later.</p>
+
+<div class="grid">
+<div>
+<label>Business / Shop Name *</label>
+<input id="business_name" placeholder="Example: ABC Store">
+</div>
+<div>
+<label>Business Category</label>
+<input id="business_category" placeholder="Example: Restaurant">
+</div>
+<div>
+<label>Phone Number</label>
+<input id="phone" placeholder="Phone number">
+</div>
+<div>
+<label>WhatsApp Number</label>
+<input id="whatsapp" placeholder="WhatsApp number">
+</div>
+<div>
+<label>Instagram Link</label>
+<input id="instagram" placeholder="https://instagram.com/...">
+</div>
+<div>
+<label>Facebook Link</label>
+<input id="facebook" placeholder="https://facebook.com/...">
+</div>
+<div>
+<label>Google Review Link</label>
+<input id="google_review" placeholder="Google review URL">
+</div>
+<div>
+<label>Website Link</label>
+<input id="website" placeholder="https://example.com">
+</div>
+<div>
+<label>YouTube Link</label>
+<input id="youtube" placeholder="YouTube URL">
+</div>
+<div>
+<label>Business Address</label>
+<input id="business_address" placeholder="Shop address">
+</div>
+</div>
+
+<div id="resellerField" style="display:none">
+<label>Reseller User ID (optional)</label>
+<input id="reseller_id" placeholder="Reseller UUID">
+<p class="small">Admin can enter a reseller's User ID to assign this profile to them.</p>
+</div>
+
+<button onclick="saveProfile()">Save Multi-Link Profile</button>
+<div id="saveMsg" class="message"></div>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://hbcdohogjczyogsgzssc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let currentRole = null;
+
+function showMessage(id, message, type){
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.className = "message " + type;
+  el.style.display = "block";
+}
+
+async function loginUser(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  if(!email || !password){
+    showMessage("loginMsg","Please enter email and password.","error");
+    return;
+  }
+
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if(error){
+    showMessage("loginMsg",error.message,"error");
+    return;
+  }
+  await loadUser();
+}
+
+async function loadUser(){
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){
+    document.getElementById("login").style.display = "block";
+    document.getElementById("app").style.display = "none";
+    return;
+  }
+
+  currentUser = user;
+
+  const {data:roleData,error} = await db
+    .from("user_roles")
+    .select("role,is_active")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error || !roleData || !roleData.is_active ||
+     !["admin","reseller"].includes(roleData.role)){
+    await db.auth.signOut();
+    showMessage("loginMsg","This account does not have an active Admin or Reseller role.","error");
+    return;
+  }
+
+  currentRole = roleData.role;
+  document.getElementById("login").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("creator").style.display = "block";
+  document.getElementById("userInfo").textContent =
+    user.email + " | Role: " + currentRole.toUpperCase();
+
+  document.getElementById("resellerField").style.display =
+    currentRole === "admin" ? "block" : "none";
+}
+
+async function saveProfile(){
+  if(!currentUser || !currentRole) return;
+
+  const businessName = document.getElementById("business_name").value.trim();
+  if(!businessName){
+    showMessage("saveMsg","Please enter the Business / Shop Name.","error");
+    return;
+  }
+
+  let assignedReseller = null;
+
+  if(currentRole === "reseller"){
+    assignedReseller = currentUser.id;
+  } else {
+    assignedReseller =
+      document.getElementById("reseller_id").value.trim() || null;
+  }
+
+  const profile = {
+    business_name: businessName,
+    business_category: document.getElementById("business_category").value.trim() || null,
+    phone: document.getElementById("phone").value.trim() || null,
+    whatsapp: document.getElementById("whatsapp").value.trim() || null,
+    instagram: document.getElementById("instagram").value.trim() || null,
+    facebook: document.getElementById("facebook").value.trim() || null,
+    google_review: document.getElementById("google_review").value.trim() || null,
+    website: document.getElementById("website").value.trim() || null,
+    youtube: document.getElementById("youtube").value.trim() || null,
+    business_address: document.getElementById("business_address").value.trim() || null,
+    reseller_id: assignedReseller,
+    created_by: currentUser.id,
+    is_published: false
+  };
+
+  const {data,error} = await db
+    .from("profile")
+    .insert(profile)
+    .select("id")
+    .single();
+
+  if(error){
+    showMessage("saveMsg","Could not save: " + error.message,"error");
+    return;
+  }
+
+  showMessage(
+    "saveMsg",
+    "Profile saved successfully! Profile ID: " + data.id +
+    ". Public page and QR/NFC connection will be added in the next step.",
+    "success"
+  );
+
+  document.querySelectorAll("#creator input").forEach(input=>{
+    if(input.id !== "reseller_id") input.value = "";
+  });
+}
+
+async function logoutUser(){
+  await db.auth.signOut();
+  currentUser = null;
+  currentRole = null;
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login").style.display = "block";
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event === "SIGNED_OUT"){
+    document.getElementById("app").style.display = "none";
+    document.getElementById("login").style.display = "block";
+  }
+});
+
+loadUser();
+</script>
+</body>
+</html>
