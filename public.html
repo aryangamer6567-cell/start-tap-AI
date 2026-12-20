@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>START TAP | Business</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f7f4;color:#173b30}
+header{background:linear-gradient(120deg,#075d43,#10a477);color:white;text-align:center;padding:35px 15px}
+header h1{margin:0;font-size:28px}
+main{max-width:500px;margin:25px auto;padding:0 15px}
+.card{background:white;border-radius:18px;padding:25px;text-align:center;box-shadow:0 5px 22px #173b3015}
+#shopName{font-size:25px;color:#08794f;margin:0 0 10px}
+#category,#address{color:#66776e;line-height:1.5}
+.links{display:grid;gap:12px;margin-top:25px}
+.links a{display:block;text-decoration:none;background:#08794f;color:white;padding:15px;border-radius:10px;font-weight:bold}
+.links a:hover{background:#05613e}
+#message{padding:15px;text-align:center;line-height:1.6}
+footer{text-align:center;color:#718078;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>START TAP</h1>
+<p>One Tap. All Your Business Links.</p>
+</header>
+<main>
+<div class="card">
+<div id="message">Loading business profile...</div>
+<div id="business" style="display:none">
+<h2 id="shopName"></h2>
+<p id="category"></p>
+<p id="address"></p>
+<div class="links" id="links"></div>
+</div>
+</div>
+</main>
+<footer>Powered by START TAP</footer>
+
+<script>
+const SUPABASE_URL="https://hbcdohogjczyogsgzssc.supabase.co";
+const SUPABASE_KEY="sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function addLink(label,url){
+ if(!url)return;
+ const a=document.createElement("a");
+ a.href=url;
+ a.textContent=label;
+ a.target="_blank";
+ a.rel="noopener noreferrer";
+ document.getElementById("links").appendChild(a);
+}
+
+async function loadBusiness(){
+ const code=new URLSearchParams(location.search).get("card");
+ if(!code){
+  document.getElementById("message").textContent="Card code is missing.";
+  return;
+ }
+
+ const {data:card,error:cardError}=await db
+  .from("cards")
+  .select("profile_id")
+  .eq("card_code",code)
+  .maybeSingle();
+
+ if(cardError||!card||!card.profile_id){
+  document.getElementById("message").textContent="This card is not assigned to a business.";
+  return;
+ }
+
+ const {data:p,error}=await db
+  .from("profile")
+  .select("business_name,business_category,phone,whatsapp,instagram,facebook,google_review,website,youtube,business_address")
+  .eq("id",card.profile_id)
+  .eq("is_published",true)
+  .maybeSingle();
+
+ if(error||!p){
+  document.getElementById("message").textContent="This business profile is not published yet.";
+  return;
+ }
+
+ document.getElementById("message").style.display="none";
+ document.getElementById("business").style.display="block";
+ document.getElementById("shopName").textContent=p.business_name||"Business";
+ document.getElementById("category").textContent=p.business_category||"";
+ document.getElementById("address").textContent=p.business_address||"";
+
+ const phone=(p.phone||"").replace(/[^\d+]/g,"");
+ const wa=(p.whatsapp||"").replace(/\D/g,"");
+
+ if(phone)addLink("Call Now","tel:"+phone);
+ if(wa)addLink("WhatsApp","https://wa.me/"+wa);
+ if(p.instagram)addLink("Instagram",p.instagram);
+ if(p.facebook)addLink("Facebook",p.facebook);
+ if(p.google_review)addLink("Google Review",p.google_review);
+ if(p.website)addLink("Visit Website",p.website);
+ if(p.youtube)addLink("YouTube",p.youtube);
+
+ if(p.business_address){
+  addLink("Get Directions","https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.business_address));
+ }
+}
+
+loadBusiness();
+</script>
+</body>
+</html>
