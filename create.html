@@ -21,6 +21,8 @@ button{border:0;border-radius:9px;padding:12px 18px;background:#08794f;color:whi
 button:hover{background:#05613e}
 .secondary{background:#64756d}
 .editbtn{background:#1768a5}
+.unpublish{background:#b7791f}
+.publicbtn{background:#08794f}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .message{padding:12px;border-radius:8px;margin-top:14px;display:none;overflow-wrap:anywhere}
@@ -29,7 +31,7 @@ button:hover{background:#05613e}
 .small{font-size:13px;color:#66776e;line-height:1.5}
 .profile-item{border:1px solid #dce9e1;border-radius:10px;padding:14px;margin:12px 0}
 .profile-item strong{font-size:16px}
-.profile-meta{font-size:13px;color:#66776e;margin-top:6px}
+.profile-meta{font-size:13px;color:#66776e;margin-top:6px;line-height:1.7}
 #app,#creator{display:none}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:18px}}
 </style>
@@ -69,6 +71,7 @@ button:hover{background:#05613e}
 <button onclick="loadProfiles()">Refresh List</button>
 </div>
 <p class="small">Admin can see all profiles. Resellers can see only their own customers.</p>
+<p class="small">Publish a profile after assigning its physical card. The public link will open the customer's business page.</p>
 <div id="profileList">Loading profiles...</div>
 <div id="listMsg" class="message"></div>
 </div>
@@ -137,15 +140,15 @@ button:hover{background:#05613e}
 </main>
 
 <script>
-const SUPABASE_URL = "https://hbcdohogjczyogsgzssc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://hbcdohogjczyogsgzssc.supabase.co";
+const SUPABASE_KEY="sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser = null;
-let currentRole = null;
-let editingId = null;
+let currentUser=null;
+let currentRole=null;
+let editingId=null;
 
-const fields = [
+const fields=[
 "business_name","business_category","phone","whatsapp",
 "instagram","facebook","google_review","website",
 "youtube","business_address"
@@ -159,14 +162,13 @@ function showMessage(id,message,type){
 }
 
 function hideMessage(id){
- const el=document.getElementById(id);
- el.style.display="none";
+ document.getElementById(id).style.display="none";
 }
 
 async function loginUser(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email || !password){
+ if(!email||!password){
   showMessage("loginMsg","Please enter email and password.","error");
   return;
  }
@@ -192,7 +194,7 @@ async function loadUser(){
   .eq("user_id",user.id)
   .maybeSingle();
 
- if(error || !roleData || !roleData.is_active ||
+ if(error||!roleData||!roleData.is_active||
     !["admin","reseller"].includes(roleData.role)){
   await db.auth.signOut();
   showMessage("loginMsg","This account does not have an active Admin or Reseller role.","error");
@@ -201,7 +203,6 @@ async function loadUser(){
 
  currentUser=user;
  currentRole=roleData.role;
-
  document.getElementById("login").style.display="none";
  document.getElementById("app").style.display="block";
  document.getElementById("creator").style.display="block";
@@ -231,7 +232,7 @@ async function loadProfiles(){
  }
 
  list.textContent="";
- if(!data || data.length===0){
+ if(!data||data.length===0){
   list.textContent="No customer profiles created yet.";
   return;
  }
@@ -241,26 +242,72 @@ async function loadProfiles(){
   item.className="profile-item";
 
   const name=document.createElement("strong");
-  name.textContent=profile.business_name || "Unnamed Business";
+  name.textContent=profile.business_name||"Unnamed Business";
 
   const meta=document.createElement("div");
   meta.className="profile-meta";
   meta.textContent=
    "Profile ID: "+profile.id+
-   " | Phone: "+(profile.phone || "Not added")+
-   " | Card: "+(profile.card_code || "Not attached")+
-   " | Published: "+(profile.is_published ? "Yes":"No");
+   " | Phone: "+(profile.phone||"Not added")+
+   " | Card: "+(profile.card_code||"Not attached")+
+   " | Published: "+(profile.is_published?"Yes":"No");
 
   const edit=document.createElement("button");
   edit.className="editbtn";
   edit.textContent="Edit Profile";
   edit.addEventListener("click",()=>editProfile(profile.id));
 
+  const publish=document.createElement("button");
+  publish.className=profile.is_published?"unpublish":"publicbtn";
+  publish.textContent=profile.is_published?"Unpublish":"Publish";
+  publish.addEventListener("click",()=>togglePublish(profile));
+
   item.appendChild(name);
   item.appendChild(meta);
   item.appendChild(edit);
+  item.appendChild(publish);
+
+  if(profile.card_code){
+   const publicLink=document.createElement("a");
+   publicLink.href="public.html?card="+encodeURIComponent(profile.card_code);
+   publicLink.target="_blank";
+   publicLink.rel="noopener noreferrer";
+   publicLink.textContent="Open Public Page";
+   publicLink.style.display="inline-block";
+   publicLink.style.margin="12px 0 0 8px";
+   publicLink.style.color="#08794f";
+   publicLink.style.fontWeight="bold";
+   item.appendChild(publicLink);
+  }else{
+   const noCard=document.createElement("div");
+   noCard.className="profile-meta";
+   noCard.textContent="Assign a physical card before opening the public page.";
+   item.appendChild(noCard);
+  }
+
   list.appendChild(item);
  });
+}
+
+async function togglePublish(profile){
+ if(!profile.card_code){
+  alert("Please assign a physical card to this customer before publishing.");
+  return;
+ }
+
+ const newStatus=!profile.is_published;
+ const {error}=await db
+  .from("profile")
+  .update({is_published:newStatus})
+  .eq("id",profile.id);
+
+ if(error){
+  alert("Could not update publish status: "+error.message);
+  return;
+ }
+
+ alert(newStatus?"Profile published successfully!":"Profile unpublished successfully!");
+ await loadProfiles();
 }
 
 async function editProfile(id){
@@ -278,15 +325,14 @@ async function editProfile(id){
 
  editingId=data.id;
  fields.forEach(field=>{
-  document.getElementById(field).value=data[field] || "";
+  document.getElementById(field).value=data[field]||"";
  });
 
  if(currentRole==="admin"){
-  document.getElementById("reseller_id").value=data.reseller_id || "";
+  document.getElementById("reseller_id").value=data.reseller_id||"";
  }
 
- document.getElementById("formTitle").textContent=
-  "Edit Profile #"+data.id;
+ document.getElementById("formTitle").textContent="Edit Profile #"+data.id;
  document.getElementById("newButton").style.display="inline-block";
  document.getElementById("creator").scrollIntoView({behavior:"smooth"});
 }
@@ -300,12 +346,12 @@ function newProfile(){
 
 function clearForm(){
  fields.forEach(field=>document.getElementById(field).value="");
- if(currentRole==="admin") document.getElementById("reseller_id").value="";
+ if(currentRole==="admin")document.getElementById("reseller_id").value="";
  hideMessage("saveMsg");
 }
 
 async function saveProfile(){
- if(!currentUser || !currentRole) return;
+ if(!currentUser||!currentRole)return;
 
  const businessName=document.getElementById("business_name").value.trim();
  if(!businessName){
@@ -315,7 +361,7 @@ async function saveProfile(){
 
  const profile={};
  fields.forEach(field=>{
-  profile[field]=document.getElementById(field).value.trim() || null;
+  profile[field]=document.getElementById(field).value.trim()||null;
  });
 
  let result;
@@ -323,7 +369,7 @@ async function saveProfile(){
  if(editingId!==null){
   if(currentRole==="admin"){
    profile.reseller_id=
-    document.getElementById("reseller_id").value.trim() || null;
+    document.getElementById("reseller_id").value.trim()||null;
   }
   result=await db.from("profile").update(profile).eq("id",editingId);
  }else{
@@ -334,7 +380,7 @@ async function saveProfile(){
    profile.reseller_id=currentUser.id;
   }else{
    profile.reseller_id=
-    document.getElementById("reseller_id").value.trim() || null;
+    document.getElementById("reseller_id").value.trim()||null;
   }
 
   result=await db.from("profile").insert(profile);
