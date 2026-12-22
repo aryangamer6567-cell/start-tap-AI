@@ -731,7 +731,7 @@ document.getElementById("panelText").textContent = titles[page][1];
 const showProfiles = page === "customers";
 const showCards = page === "cards";
 
-document.getEementById("profileTable").classList.toggle("hidden",!showProfiles);
+document.getElementById("profileTable").classList.toggle("hidden",!showProfiles);
 document.getElementById("cardManager").classList.toggle("hidden",!showCards);
 
 if(showProfiles) await loadProfiles();
