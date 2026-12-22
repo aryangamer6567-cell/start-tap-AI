@@ -568,6 +568,17 @@ document.getElementById("addCardForm").reset();
 await loadCards();
 await loadDashboard();
 } catch(error) {
+  let detail = error.message || "Unknown error";
+
+  try {
+    if (error.context) {
+      const response = await error.context.json();
+      detail = response.error || response.message || JSON.stringify(response);
+    }
+  } catch(e) {}
+
+  message.className = "error";
+  message.textContent = detail;
 message.className = "error";
 message.textContent = "Could not add card: " + (error.message || "Unknown error");
 } finally {
