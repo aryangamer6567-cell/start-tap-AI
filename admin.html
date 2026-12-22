@@ -678,13 +678,16 @@ message.className = "muted";
 message.textContent = "Please wait...";
 
 try {
-const {data,error} = await db.functions.invoke("create-reseller",{body:{
-name:document.getElementById("resellerName").value.trim(),
-email:document.getElementById("resellerEmail").value.trim(),
-password:document.getElementById("resellerPassword").value
-}});
-if(error) throw error;
-if(data?.error) throw new Error(data.error);
+  const { data, error } = await db.functions.invoke("create-reseller", {
+    body: {
+      name: document.getElementById("resellerName").value.trim(),
+      email: document.getElementById("resellerEmail").value.trim(),
+      password: document.getElementById("resellerPassword").value
+    }
+  });
+
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
 
 message.className = "success";
 message.textContent = "Reseller account created successfully.";
