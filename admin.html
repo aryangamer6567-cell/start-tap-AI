@@ -323,10 +323,11 @@ function renderCustomerPage() {
         <td>${safe(item.business_name || "Unnamed Business")}</td>
         <td>${safe(item.phone || "—")}</td>
         <td>${safe(item.card_code || "—")}</td>
-        <td>${item.is_published ? "Yes" : "No"}</td>
         <td>
+        <td>${item.is_active === false ? "Inactive" : (item.is_published ? "Published" : "Unpublished")}</td>
           <button class="secondary table-action" type="button" data-view-customer="${item.id}">View</button>
           <button class="action table-action" type="button" data-edit-customer="${item.id}">Edit</button>
+          <button class="secondary table-action" type="button" data-deactivate-customer="${item.id}">Deactivate &amp; Reuse Card</button>
         </td>
       </tr>
     `).join("");
@@ -347,6 +348,9 @@ function renderCustomerPage() {
   });
   rows.querySelectorAll("[data-edit-customer]").forEach(button => {
     button.addEventListener("click", () => openCustomerEdit(Number(button.dataset.editCustomer)));
+      rows.querySelectorAll("[data-deactivate-customer]").forEach(button => {
+    button.addEventListener("click", () => deactivateCustomer(Number(button.dataset.deactivateCustomer)));
+  });
   });
 }
 
@@ -354,7 +358,7 @@ async function loadProfiles() {
   const rows = document.getElementById("profileRows");
   rows.innerHTML = "<tr><td colspan='5'>Loading customers...</td></tr>";
   const {data,error} = await db.from("profile")
-    .select("id,business_name,phone,whatsapp,card_code,is_published,created_at,business_category,business_address,instagram,facebook,google_review,website,youtube")
+    .select("id,business_name,phone,whatsapp,card_code,is_published,is_active,created_at,business_category,business_address,instagram,facebook,google_review,website,youtube")
     .order("created_at",{ascending:false});
 
   if(error) {
@@ -368,7 +372,42 @@ async function loadProfiles() {
   document.getElementById("customerTools").classList.remove("hidden");
   renderCustomerPage();
 }
+async function deactivateCustomer(id) {
+  const customer = allCustomerProfiles.find(item => item.id === id);
+  if (!customer) return;
 
+  const cardCode = customer.card_code;
+
+  const confirmText = cardCode
+    ? `Deactivate ${customer.business_name} and release card ${cardCode} for reuse?`
+    : `Deactivate ${customer.business_name}?`;
+
+  if (!confirm(confirmText)) return;
+
+  try {
+    if (cardCode) {
+      const { error: cardError } = await db.from("cards")
+        .update({ profile_id: null })
+        .eq("card_code", cardCode)
+        .eq("profile_id", id);
+
+      if (cardError) throw cardError;
+    }
+
+    const { error: profileError } = await db.from("profile")
+      .update({ is_active: false, is_published: false, card_code: null })
+      .eq("id", id);
+
+    if (profileError) throw profileError;
+
+    alert("Shop deactivated. Card is available for reuse.");
+    await loadProfiles();
+    await loadCards();
+    await loadDashboard();
+  } catch (error) {
+    alert("Could not deactivate shop: " + error.message);
+  }
+}
 function viewCustomer(id) {
   const customer = allCustomerProfiles.find(item => item.id === id);
   if (!customer) return;
@@ -452,7 +491,7 @@ profileSelect.innerHTML = '<option value="">Select a customer</option>';
 
 const [cards,profiles] = await Promise.all([
 db.from("cards").select("card_code").is("profile_id",null).order("created_at",{ascending:false}),
-db.from("profile").select("id,business_name").order("created_at",{ascending:false})
+db.from("profile").select("id,business_name").eq("is_active",true).order("created_at",{ascending:false})
 ]);
 
 if(cards.error) {
@@ -692,7 +731,7 @@ document.getElementById("panelText").textContent = titles[page][1];
 const showProfiles = page === "customers";
 const showCards = page === "cards";
 
-document.getElementById("profileTable").classList.toggle("hidden",!showProfiles);
+document.getEementById("profileTable").classList.toggle("hidden",!showProfiles);
 document.getElementById("cardManager").classList.toggle("hidden",!showCards);
 
 if(showProfiles) await loadProfiles();
