@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>START TAP | Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f8f5;color:#173b2c}
@@ -223,6 +223,22 @@ h1{font-size:23px}
 </div>
 </div>
 
+<div class="panel">
+  <h2>START TAP QR Code Generator</h2>
+  <p>Select any registered physical card. Its QR link stays the same when the card is assigned to another shop.</p>
+  <label for="qrCardSelect">Select Physical Card</label>
+  <select id="qrCardSelect"><option value="">Select a card</option></select>
+  <button class="action" type="button" id="generateQrButton">Generate QR Code</button>
+  <div id="qrResult" style="display:none;margin-top:20px;text-align:center">
+    <h3 id="qrCardName"></h3>
+    <div id="qrCodeBox" style="display:inline-block;padding:15px;background:white;border:1px solid #e5eee8;border-radius:10px"></div>
+    <p class="muted">Scan to open the START TAP business page.</p>
+    <button class="secondary" type="button" id="downloadQrButton">Download QR PNG</button>
+    <button class="action" type="button" id="printQrButton">Print QR Code</button>
+    <div id="qrMessage" class="small" aria-live="polite" style="margin-top:10px"></div>
+  </div>
+</div>
+
 </div>
 </div>
 </div>
@@ -323,8 +339,8 @@ function renderCustomerPage() {
         <td>${safe(item.business_name || "Unnamed Business")}</td>
         <td>${safe(item.phone || "—")}</td>
         <td>${safe(item.card_code || "—")}</td>
-        <td>
         <td>${item.is_active === false ? "Inactive" : (item.is_published ? "Published" : "Unpublished")}</td>
+        <td>
           <button class="secondary table-action" type="button" data-view-customer="${item.id}">View</button>
           <button class="action table-action" type="button" data-edit-customer="${item.id}">Edit</button>
           <button class="secondary table-action" type="button" data-deactivate-customer="${item.id}">Deactivate &amp; Reuse Card</button>
@@ -348,9 +364,9 @@ function renderCustomerPage() {
   });
   rows.querySelectorAll("[data-edit-customer]").forEach(button => {
     button.addEventListener("click", () => openCustomerEdit(Number(button.dataset.editCustomer)));
-      rows.querySelectorAll("[data-deactivate-customer]").forEach(button => {
-    button.addEventListener("click", () => deactivateCustomer(Number(button.dataset.deactivateCustomer)));
   });
+  rows.querySelectorAll("[data-deactivate-customer]").forEach(button => {
+    button.addEventListener("click", () => deactivateCustomer(Number(button.dataset.deactivateCustomer)));
   });
 }
 
@@ -530,6 +546,21 @@ rows.innerHTML = `<tr><td colspan="4">Unable to load cards: ${safe(error.message
 return;
 }
 
+const qrSelect = document.getElementById("qrCardSelect");
+if (qrSelect) {
+  const previousValue = qrSelect.value;
+  qrSelect.innerHTML = '<option value="">Select a card</option>';
+  (data || []).forEach(card => {
+    const option = document.createElement("option");
+    option.value = card.card_code;
+    option.textContent = card.card_code;
+    qrSelect.appendChild(option);
+  });
+  if ((data || []).some(card => card.card_code === previousValue)) {
+    qrSelect.value = previousValue;
+  }
+}
+
 rows.innerHTML = (data || []).map(card => {
 const customer = card.profile?.business_name || "Not assigned";
 const status = card.profile_id ? "Assigned" : "Available";
@@ -637,6 +668,85 @@ message.textContent = "Could not assign card: " + (error.message || "Unknown err
 button.disabled = false;
 button.textContent = "Assign Card";
 }
+});
+
+let currentQrCode = "";
+
+document.getElementById("generateQrButton").addEventListener("click", () => {
+  const cardCode = document.getElementById("qrCardSelect").value;
+  const message = document.getElementById("qrMessage");
+  const box = document.getElementById("qrCodeBox");
+  if (!cardCode) {
+    alert("Please select a physical card first.");
+    return;
+  }
+  if (typeof QRCode === "undefined") {
+    message.textContent = "QR library did not load. Refresh the page and try again.";
+    return;
+  }
+
+  currentQrCode = cardCode;
+  const publicUrl = "https://aryangamer6567-cell.github.io/start-tap-AI/public.html?card=" + encodeURIComponent(cardCode);
+  box.innerHTML = "";
+  document.getElementById("qrCardName").textContent = "START TAP — " + cardCode;
+  document.getElementById("qrResult").style.display = "block";
+  new QRCode(box, {
+    text: publicUrl,
+    width: 240,
+    height: 240,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  message.textContent = "QR code ready. Download or print it.";
+});
+
+function getQrImageData() {
+  const canvas = document.querySelector("#qrCodeBox canvas");
+  const image = document.querySelector("#qrCodeBox img");
+  if (canvas) return canvas.toDataURL("image/png");
+  if (image && image.src) return image.src;
+  return "";
+}
+
+document.getElementById("downloadQrButton").addEventListener("click", () => {
+  const dataUrl = getQrImageData();
+  if (!dataUrl) {
+    alert("Please generate the QR code first.");
+    return;
+  }
+  const link = document.createElement("a");
+  link.href = dataUrl;
+  link.download = "START-TAP-" + (currentQrCode || "QR") + ".png";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+});
+
+document.getElementById("printQrButton").addEventListener("click", () => {
+  const dataUrl = getQrImageData();
+  if (!dataUrl) {
+    alert("Please generate the QR code first.");
+    return;
+  }
+  const printWindow = window.open("", "_blank", "width=500,height=600");
+  if (!printWindow) {
+    alert("Please allow pop-ups to print the QR code.");
+    return;
+  }
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html><head><title>START TAP ${safe(currentQrCode)}</title>
+    <style>body{font-family:Arial,sans-serif;text-align:center;padding:30px}img{width:260px;height:260px}h2{margin-bottom:8px}</style>
+    </head><body>
+    <h2>START TAP</h2>
+    <img src="${dataUrl}" alt="START TAP QR Code">
+    <h3>${safe(currentQrCode)}</h3>
+    <p>Scan to open the START TAP business page</p>
+    <script>window.onload=function(){window.print();};<\/script>
+    </body></html>
+  `);
+  printWindow.document.close();
 });
 
 document.getElementById("loginForm").addEventListener("submit",async event=>{
