@@ -240,6 +240,86 @@ h1{font-size:23px}
 </div>
 
 </div>
+
+<div id="salesManager" class="hidden">
+  <div class="grid">
+    <div class="card"><h3>Registered Cards</h3><div class="number" id="salesTotalCards">0</div></div>
+    <div class="card"><h3>Available Cards</h3><div class="number" id="salesAvailableCards">0</div></div>
+    <div class="card"><h3>Total Sales</h3><div class="number" id="salesCount">0</div></div>
+    <div class="card"><h3>Revenue (₹)</h3><div class="number" id="salesRevenue">0</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Amount Collected (₹)</h3><div class="number" id="salesCollected">0</div></div>
+    <div class="card"><h3>Pending Amount (₹)</h3><div class="number" id="salesPending">0</div></div>
+    <div class="card"><h3>Estimated Profit (₹)</h3><div class="number" id="salesProfit">0</div></div>
+    <div class="card"><h3>Assigned Cards</h3><div class="number" id="salesAssignedCards">0</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Record Card Purchase</h2>
+    <p>Save a supplier purchase batch. Register each physical card separately in Cards Management using its unique card code.</p>
+    <form id="purchaseForm" class="form-grid">
+      <div><label for="purchaseSupplier">Supplier Name</label><input id="purchaseSupplier" type="text" placeholder="Supplier / vendor"></div>
+      <div><label for="purchaseDate">Purchase Date</label><input id="purchaseDate" type="date" required></div>
+      <div><label for="purchaseQuantity">Quantity Purchased</label><input id="purchaseQuantity" type="number" min="1" step="1" required></div>
+      <div><label for="purchaseTotal">Total Purchase Amount (₹)</label><input id="purchaseTotal" type="number" min="0" step="0.01" required></div>
+      <div class="wide"><label for="purchaseNotes">Notes</label><input id="purchaseNotes" type="text" placeholder="Optional notes"></div>
+      <div class="wide"><button class="action" id="savePurchaseButton" type="submit">Save Purchase Record</button><div id="purchaseMessage" class="small" aria-live="polite"></div></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Set Individual Card Purchase Cost</h2>
+    <p>Choose a registered card and save its actual cost. This cost is used to estimate profit when recording a sale.</p>
+    <form id="cardCostForm" class="form-grid">
+      <div><label for="costCardCode">Physical Card</label><select id="costCardCode" required><option value="">Loading cards...</option></select></div>
+      <div><label for="costPurchaseId">Purchase Batch (Optional)</label><select id="costPurchaseId"><option value="">No batch selected</option></select></div>
+      <div><label for="cardPurchaseCost">Purchase Cost per Card (₹)</label><input id="cardPurchaseCost" type="number" min="0" step="0.01" required></div>
+      <div class="wide"><button class="action" id="saveCardCostButton" type="submit">Save Card Cost</button><div id="cardCostMessage" class="small" aria-live="polite"></div></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Record New Sale</h2>
+    <p>Each sale is saved as a separate history record. Reusing or reassigning a card will not delete earlier sale records.</p>
+    <form id="saleForm" class="form-grid">
+      <div><label for="saleCardCode">Physical Card Code</label><select id="saleCardCode" required><option value="">Loading cards...</option></select></div>
+      <div><label for="saleDate">Sale Date</label><input id="saleDate" type="date" required></div>
+      <div><label for="saleCustomerName">Customer / Shop Name</label><input id="saleCustomerName" type="text" placeholder="Customer name" required></div>
+      <div><label for="saleCustomerPhone">Customer Phone</label><input id="saleCustomerPhone" type="tel" placeholder="Phone number"></div>
+      <div><label for="salePurchaseCost">Purchase Cost (₹)</label><input id="salePurchaseCost" type="number" min="0" step="0.01" placeholder="Card cost"></div>
+      <div><label for="salePrice">Selling Price (₹)</label><input id="salePrice" type="number" min="0" step="0.01" required></div>
+      <div><label for="saleAmountPaid">Amount Received (₹)</label><input id="saleAmountPaid" type="number" min="0" step="0.01" value="0" required></div>
+      <div><label for="salePaymentStatus">Payment Status</label><select id="salePaymentStatus"><option value="Pending">Pending</option><option value="Partial">Partial</option><option value="Paid">Paid</option></select></div>
+      <div class="wide"><label for="saleNotes">Notes</label><input id="saleNotes" type="text" placeholder="Optional sale notes"></div>
+      <div class="wide"><button class="action" id="saveSaleButton" type="submit">Save Sale</button><div id="saleMessage" class="small" aria-live="polite"></div></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Physical Stock Overview</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Card Code</th><th>Customer</th><th>Stock Status</th><th>Purchase Cost (₹)</th></tr></thead>
+      <tbody id="stockRows"><tr><td colspan="4">Loading stock...</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Sales History</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Phone</th><th>Sale Price (₹)</th><th>Received (₹)</th><th>Payment</th><th>Profit (₹)</th></tr></thead>
+      <tbody id="salesRows"><tr><td colspan="8">Loading sales...</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <h2>Purchase History</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Supplier</th><th>Quantity</th><th>Total Amount (₹)</th><th>Notes</th></tr></thead>
+      <tbody id="purchaseRows"><tr><td colspan="5">Loading purchases...</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
 </div>
 </div>
 </main>
@@ -592,9 +672,12 @@ message.textContent = "Please wait...";
 try {
 const {error} = await db.from("cards").insert({card_code:code});
 if(error) throw error;
+const {error:inventoryError} = await db.from("card_inventory").upsert({card_code:code},{onConflict:"card_code"});
 
-message.className = "success";
-message.textContent = "Card " + code + " added successfully.";
+message.className = inventoryError ? "error" : "success";
+message.textContent = inventoryError
+  ? "Card " + code + " was registered, but its stock details need attention: " + inventoryError.message
+  : "Card " + code + " added successfully.";
 document.getElementById("addCardForm").reset();
 await loadCards();
 await loadDashboard();
@@ -749,6 +832,214 @@ document.getElementById("printQrButton").addEventListener("click", () => {
   printWindow.document.close();
 });
 
+
+// SALES & STOCK MANAGEMENT
+let salesStockCards = [];
+let salesStockInventory = [];
+let salesStockSales = [];
+let salesStockPurchases = [];
+
+function formatRupees(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+function setTodayIfEmpty(id) {
+  const field = document.getElementById(id);
+  if (field && !field.value) {
+    const now = new Date();
+    field.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  }
+}
+
+function populateSalesSelectors() {
+  const costSelect = document.getElementById("costCardCode");
+  const saleSelect = document.getElementById("saleCardCode");
+  const batchSelect = document.getElementById("costPurchaseId");
+  const cardOptions = '<option value="">Select a physical card</option>' +
+    salesStockCards.map(card => `<option value="${safe(card.card_code)}">${safe(card.card_code)}</option>`).join("");
+  costSelect.innerHTML = cardOptions;
+  saleSelect.innerHTML = cardOptions;
+  batchSelect.innerHTML = '<option value="">No batch selected</option>' +
+    salesStockPurchases.map(item => `<option value="${item.id}">#${item.id} - ${safe(item.supplier_name || "Supplier not entered")} (${item.quantity} cards)</option>`).join("");
+}
+
+async function loadSalesStock() {
+  const stockRows = document.getElementById("stockRows");
+  const salesRows = document.getElementById("salesRows");
+  const purchaseRows = document.getElementById("purchaseRows");
+  stockRows.innerHTML = "<tr><td colspan='4'>Loading stock...</td></tr>";
+  salesRows.innerHTML = "<tr><td colspan='8'>Loading sales...</td></tr>";
+  purchaseRows.innerHTML = "<tr><td colspan='5'>Loading purchases...</td></tr>";
+
+  const [cardsResult, inventoryResult, salesResult, purchasesResult] = await Promise.all([
+    db.from("cards").select("card_code,profile_id,profile:profile_id(business_name)").order("created_at",{ascending:false}),
+    db.from("card_inventory").select("card_code,purchase_id,purchase_cost,condition_status"),
+    db.from("card_sales").select("id,card_code,customer_name,customer_phone,sale_date,purchase_cost,sale_price,amount_paid,payment_status").order("sale_date",{ascending:false}),
+    db.from("card_purchases").select("id,supplier_name,purchase_date,quantity,total_amount,notes").order("purchase_date",{ascending:false})
+  ]);
+
+  const failed = [cardsResult,inventoryResult,salesResult,purchasesResult].find(result => result.error);
+  if (failed) {
+    stockRows.innerHTML = `<tr><td colspan="4">Unable to load Sales & Stock: ${safe(failed.error.message)}</td></tr>`;
+    salesRows.innerHTML = "<tr><td colspan='8'>Check database access and try Refresh Data.</td></tr>";
+    purchaseRows.innerHTML = "<tr><td colspan='5'>Check database access and try Refresh Data.</td></tr>";
+    return;
+  }
+
+  salesStockCards = cardsResult.data || [];
+  salesStockInventory = inventoryResult.data || [];
+  salesStockSales = salesResult.data || [];
+  salesStockPurchases = purchasesResult.data || [];
+  populateSalesSelectors();
+  setTodayIfEmpty("purchaseDate");
+  setTodayIfEmpty("saleDate");
+
+  const inventoryByCode = new Map(salesStockInventory.map(item => [item.card_code,item]));
+  const available = salesStockCards.filter(card => !card.profile_id && (inventoryByCode.get(card.card_code)?.condition_status || "available") === "available").length;
+  const assigned = salesStockCards.filter(card => !!card.profile_id).length;
+  const revenue = salesStockSales.reduce((sum,item) => sum + Number(item.sale_price || 0),0);
+  const collected = salesStockSales.reduce((sum,item) => sum + Number(item.amount_paid || 0),0);
+  const pending = salesStockSales.reduce((sum,item) => sum + Math.max(0,Number(item.sale_price || 0)-Number(item.amount_paid || 0)),0);
+  const knownProfit = salesStockSales.reduce((sum,item) => sum + (item.purchase_cost === null ? 0 : Number(item.sale_price || 0)-Number(item.purchase_cost || 0)),0);
+  document.getElementById("salesTotalCards").textContent = salesStockCards.length;
+  document.getElementById("salesAvailableCards").textContent = available;
+  document.getElementById("salesAssignedCards").textContent = assigned;
+  document.getElementById("salesCount").textContent = salesStockSales.length;
+  document.getElementById("salesRevenue").textContent = formatRupees(revenue);
+  document.getElementById("salesCollected").textContent = formatRupees(collected);
+  document.getElementById("salesPending").textContent = formatRupees(pending);
+  document.getElementById("salesProfit").textContent = formatRupees(knownProfit);
+
+  stockRows.innerHTML = salesStockCards.map(card => {
+    const item = inventoryByCode.get(card.card_code);
+    const physical = item?.condition_status || "available";
+    const status = physical !== "available" ? physical : (card.profile_id ? "Assigned" : "Available");
+    return `<tr><td><strong>${safe(card.card_code)}</strong></td><td>${safe(card.profile?.business_name || "—")}</td><td>${safe(status)}</td><td>${item?.purchase_cost === null || item?.purchase_cost === undefined ? "Not entered" : formatRupees(item.purchase_cost)}</td></tr>`;
+  }).join("") || "<tr><td colspan='4'>No registered cards found.</td></tr>";
+
+  salesRows.innerHTML = salesStockSales.map(item => {
+    const profit = item.purchase_cost === null ? "—" : formatRupees(Number(item.sale_price || 0)-Number(item.purchase_cost || 0));
+    return `<tr><td>${item.sale_date ? new Date(item.sale_date).toLocaleDateString("en-IN") : "—"}</td><td>${safe(item.card_code)}</td><td>${safe(item.customer_name || "—")}</td><td>${safe(item.customer_phone || "—")}</td><td>${formatRupees(item.sale_price)}</td><td>${formatRupees(item.amount_paid)}</td><td>${safe(item.payment_status)}</td><td>${profit}</td></tr>`;
+  }).join("") || "<tr><td colspan='8'>No sales recorded yet.</td></tr>";
+
+  purchaseRows.innerHTML = salesStockPurchases.map(item =>
+    `<tr><td>${item.purchase_date ? new Date(item.purchase_date+"T00:00:00").toLocaleDateString("en-IN") : "—"}</td><td>${safe(item.supplier_name || "—")}</td><td>${item.quantity}</td><td>${formatRupees(item.total_amount)}</td><td>${safe(item.notes || "—")}</td></tr>`
+  ).join("") || "<tr><td colspan='5'>No purchase records yet.</td></tr>";
+}
+
+document.getElementById("purchaseForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("savePurchaseButton");
+  const message = document.getElementById("purchaseMessage");
+  button.disabled = true;
+  message.textContent = "Saving purchase...";
+  try {
+    const {error} = await db.from("card_purchases").insert({
+      supplier_name: document.getElementById("purchaseSupplier").value.trim() || null,
+      purchase_date: document.getElementById("purchaseDate").value,
+      quantity: Number(document.getElementById("purchaseQuantity").value),
+      total_amount: Number(document.getElementById("purchaseTotal").value),
+      notes: document.getElementById("purchaseNotes").value.trim() || null
+    });
+    if (error) throw error;
+    message.textContent = "Purchase record saved.";
+    message.className = "success";
+    document.getElementById("purchaseForm").reset();
+    setTodayIfEmpty("purchaseDate");
+    await loadSalesStock();
+  } catch(error) {
+    message.textContent = "Could not save purchase: " + error.message;
+    message.className = "error";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("costCardCode").addEventListener("change", () => {
+  const code = document.getElementById("costCardCode").value;
+  const item = salesStockInventory.find(row => row.card_code === code);
+  document.getElementById("cardPurchaseCost").value = item?.purchase_cost ?? "";
+  document.getElementById("costPurchaseId").value = item?.purchase_id ?? "";
+});
+
+document.getElementById("cardCostForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("saveCardCostButton");
+  const message = document.getElementById("cardCostMessage");
+  button.disabled = true;
+  message.textContent = "Saving card cost...";
+  try {
+    const code = document.getElementById("costCardCode").value;
+    const batchValue = document.getElementById("costPurchaseId").value;
+    const {error} = await db.from("card_inventory").upsert({
+      card_code: code,
+      purchase_id: batchValue ? Number(batchValue) : null,
+      purchase_cost: Number(document.getElementById("cardPurchaseCost").value)
+    }, {onConflict:"card_code"});
+    if (error) throw error;
+    message.textContent = "Card purchase cost saved.";
+    message.className = "success";
+    await loadSalesStock();
+    document.getElementById("costCardCode").value = code;
+    document.getElementById("costCardCode").dispatchEvent(new Event("change"));
+  } catch(error) {
+    message.textContent = "Could not save card cost: " + error.message;
+    message.className = "error";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("saleCardCode").addEventListener("change", () => {
+  const code = document.getElementById("saleCardCode").value;
+  const item = salesStockInventory.find(row => row.card_code === code);
+  document.getElementById("salePurchaseCost").value = item?.purchase_cost ?? "";
+});
+
+document.getElementById("saleForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("saveSaleButton");
+  const message = document.getElementById("saleMessage");
+  const cardCode = document.getElementById("saleCardCode").value;
+  const salePrice = Number(document.getElementById("salePrice").value);
+  const amountPaid = Number(document.getElementById("saleAmountPaid").value);
+  if (amountPaid > salePrice) {
+    message.textContent = "Amount received cannot be greater than the selling price.";
+    message.className = "error";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Saving sale...";
+  try {
+    const card = salesStockCards.find(item => item.card_code === cardCode);
+    const costText = document.getElementById("salePurchaseCost").value;
+    const saleDate = document.getElementById("saleDate").value;
+    const {error} = await db.from("card_sales").insert({
+      card_code: cardCode,
+      profile_id: card?.profile_id ?? null,
+      customer_name: document.getElementById("saleCustomerName").value.trim(),
+      customer_phone: document.getElementById("saleCustomerPhone").value.trim() || null,
+      sale_date: saleDate ? new Date(saleDate+"T00:00:00").toISOString() : new Date().toISOString(),
+      purchase_cost: costText === "" ? null : Number(costText),
+      sale_price: salePrice,
+      amount_paid: amountPaid,
+      payment_status: document.getElementById("salePaymentStatus").value,
+      notes: document.getElementById("saleNotes").value.trim() || null
+    });
+    if (error) throw error;
+    message.textContent = "Sale saved successfully. Previous sale records are retained.";
+    message.className = "success";
+    document.getElementById("saleForm").reset();
+    setTodayIfEmpty("saleDate");
+    await loadSalesStock();
+  } catch(error) {
+    message.textContent = "Could not save sale: " + error.message;
+    message.className = "error";
+  } finally {
+    button.disabled = false;
+  }
+});
+
 document.getElementById("loginForm").addEventListener("submit",async event=>{
 event.preventDefault();
 const button = document.getElementById("loginButton");
@@ -786,6 +1077,7 @@ await loadDashboard();
 if(!document.getElementById("resellerSection").classList.contains("hidden")) await loadResellers();
 if(!document.getElementById("profileTable").classList.contains("hidden")) await loadProfiles();
 if(!document.getElementById("cardManager").classList.contains("hidden")) await loadCards();
+if(!document.getElementById("salesManager").classList.contains("hidden")) await loadSalesStock();
 });
 
 document.getElementById("resellerForm").addEventListener("submit",async event=>{
@@ -839,7 +1131,7 @@ document.getElementById("generalSection").classList.toggle("hidden",overview || 
 const titles = {
 customers:["Customer Management","Business profiles stored in your START TAP database."],
 cards:["Card Management","Register physical cards and assign them to customer profiles."],
-sales:["Sales & Stock","Sales tracking needs a separate sales and stock database table."]
+sales:["Sales & Stock","Record card purchases, individual card costs, sales, payments and stock reports."]
 };
 
 if(overview) {
@@ -854,12 +1146,15 @@ document.getElementById("panelText").textContent = titles[page][1];
 
 const showProfiles = page === "customers";
 const showCards = page === "cards";
+const showSales = page === "sales";
 
 document.getElementById("profileTable").classList.toggle("hidden",!showProfiles);
 document.getElementById("cardManager").classList.toggle("hidden",!showCards);
+document.getElementById("salesManager").classList.toggle("hidden",!showSales);
 
 if(showProfiles) await loadProfiles();
 if(showCards) await loadCards();
+if(showSales) await loadSalesStock();
 }
 }));
 
