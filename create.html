@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +15,7 @@ main{max-width:950px;margin:28px auto;padding:0 15px}
 .card{background:white;padding:24px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 22px #173b3010}
 h2{margin-top:0;color:#08794f}
 label{display:block;font-weight:bold;margin:15px 0 7px}
-input{width:100%;padding:13px;border:1px solid #cbded4;border-radius:9px;font-size:15px}
+input,select{width:100%;padding:13px;border:1px solid #cbded4;border-radius:9px;font-size:15px;background:white}
 button{border:0;border-radius:9px;padding:12px 18px;background:#08794f;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:8px 5px 0 0}
 button:hover{background:#05613e}
 .secondary{background:#64756d}
@@ -33,6 +32,7 @@ button:hover{background:#05613e}
 .profile-item strong{font-size:16px}
 .profile-meta{font-size:13px;color:#66776e;margin-top:6px;line-height:1.7}
 #app,#creator{display:none}
+.card-assignment{background:#f3faf6;border:1px solid #cfe5d8;padding:14px;border-radius:10px;margin:18px 0}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:18px}}
 </style>
 </head>
@@ -126,6 +126,16 @@ button:hover{background:#05613e}
 </div>
 </div>
 
+<div id="cardAssignment" class="card-assignment" style="display:none">
+<h3 style="margin:0 0 6px;color:#08794f">Physical Card Assignment</h3>
+<p class="small">Admin can keep the current card, release it, or assign an available registered card. Previous sales history is not deleted.</p>
+<label for="card_code">Physical Card</label>
+<select id="card_code">
+<option value="">No card assigned</option>
+</select>
+<p id="cardInfo" class="small">Loading card options...</p>
+</div>
+
 <div id="resellerField" style="display:none">
 <label>Reseller User ID (optional)</label>
 <input id="reseller_id" placeholder="Reseller UUID">
@@ -147,6 +157,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 let currentRole=null;
 let editingId=null;
+let originalCardCode=null;
 
 const fields=[
 "business_name","business_category","phone","whatsapp",
@@ -160,23 +171,14 @@ function showMessage(id,message,type){
  el.className="message "+type;
  el.style.display="block";
 }
-
-function hideMessage(id){
- document.getElementById(id).style.display="none";
-}
+function hideMessage(id){document.getElementById(id).style.display="none";}
 
 async function loginUser(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password){
-  showMessage("loginMsg","Please enter email and password.","error");
-  return;
- }
+ if(!email||!password){showMessage("loginMsg","Please enter email and password.","error");return;}
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){
-  showMessage("loginMsg",error.message,"error");
-  return;
- }
+ if(error){showMessage("loginMsg",error.message,"error");return;}
  await loadUser();
 }
 
@@ -187,31 +189,20 @@ async function loadUser(){
   document.getElementById("app").style.display="none";
   return;
  }
-
- const {data:roleData,error}=await db
-  .from("user_roles")
-  .select("role,is_active")
-  .eq("user_id",user.id)
-  .maybeSingle();
-
- if(error||!roleData||!roleData.is_active||
-    !["admin","reseller"].includes(roleData.role)){
+ const {data:roleData,error}=await db.from("user_roles").select("role,is_active").eq("user_id",user.id).maybeSingle();
+ if(error||!roleData||!roleData.is_active||!["admin","reseller"].includes(roleData.role)){
   await db.auth.signOut();
   showMessage("loginMsg","This account does not have an active Admin or Reseller role.","error");
   return;
  }
-
  currentUser=user;
  currentRole=roleData.role;
  document.getElementById("login").style.display="none";
  document.getElementById("app").style.display="block";
  document.getElementById("creator").style.display="block";
- document.getElementById("userInfo").textContent=
-  user.email+" | Role: "+currentRole.toUpperCase();
-
- document.getElementById("resellerField").style.display=
-  currentRole==="admin"?"block":"none";
-
+ document.getElementById("userInfo").textContent=user.email+" | Role: "+currentRole.toUpperCase();
+ document.getElementById("resellerField").style.display=currentRole==="admin"?"block":"none";
+ document.getElementById("cardAssignment").style.display=currentRole==="admin"?"block":"none";
  await loadProfiles();
 }
 
@@ -219,204 +210,177 @@ async function loadProfiles(){
  const list=document.getElementById("profileList");
  list.textContent="Loading profiles...";
  hideMessage("listMsg");
-
- const {data,error}=await db
-  .from("profile")
-  .select("id,business_name,phone,card_code,is_published,created_at")
-  .order("id",{ascending:false});
-
- if(error){
-  list.textContent="";
-  showMessage("listMsg","Could not load profiles: "+error.message,"error");
-  return;
- }
-
+ const {data,error}=await db.from("profile").select("id,business_name,phone,card_code,is_published,created_at").order("id",{ascending:false});
+ if(error){list.textContent="";showMessage("listMsg","Could not load profiles: "+error.message,"error");return;}
  list.textContent="";
- if(!data||data.length===0){
-  list.textContent="No customer profiles created yet.";
-  return;
- }
-
+ if(!data||data.length===0){list.textContent="No customer profiles created yet.";return;}
  data.forEach(profile=>{
-  const item=document.createElement("div");
-  item.className="profile-item";
-
-  const name=document.createElement("strong");
-  name.textContent=profile.business_name||"Unnamed Business";
-
-  const meta=document.createElement("div");
-  meta.className="profile-meta";
-  meta.textContent=
-   "Profile ID: "+profile.id+
-   " | Phone: "+(profile.phone||"Not added")+
-   " | Card: "+(profile.card_code||"Not attached")+
-   " | Published: "+(profile.is_published?"Yes":"No");
-
-  const edit=document.createElement("button");
-  edit.className="editbtn";
-  edit.textContent="Edit Profile";
-  edit.addEventListener("click",()=>editProfile(profile.id));
-
-  const publish=document.createElement("button");
-  publish.className=profile.is_published?"unpublish":"publicbtn";
-  publish.textContent=profile.is_published?"Unpublish":"Publish";
-  publish.addEventListener("click",()=>togglePublish(profile));
-
-  item.appendChild(name);
-  item.appendChild(meta);
-  item.appendChild(edit);
-  item.appendChild(publish);
-
+  const item=document.createElement("div");item.className="profile-item";
+  const name=document.createElement("strong");name.textContent=profile.business_name||"Unnamed Business";
+  const meta=document.createElement("div");meta.className="profile-meta";
+  meta.textContent="Profile ID: "+profile.id+" | Phone: "+(profile.phone||"Not added")+" | Card: "+(profile.card_code||"Not attached")+" | Published: "+(profile.is_published?"Yes":"No");
+  const edit=document.createElement("button");edit.className="editbtn";edit.textContent="Edit Profile";edit.addEventListener("click",()=>editProfile(profile.id));
+  const publish=document.createElement("button");publish.className=profile.is_published?"unpublish":"publicbtn";publish.textContent=profile.is_published?"Unpublish":"Publish";publish.addEventListener("click",()=>togglePublish(profile));
+  item.appendChild(name);item.appendChild(meta);item.appendChild(edit);item.appendChild(publish);
   if(profile.card_code){
-   const publicLink=document.createElement("a");
-   publicLink.href="public.html?card="+encodeURIComponent(profile.card_code);
-   publicLink.target="_blank";
-   publicLink.rel="noopener noreferrer";
-   publicLink.textContent="Open Public Page";
-   publicLink.style.display="inline-block";
-   publicLink.style.margin="12px 0 0 8px";
-   publicLink.style.color="#08794f";
-   publicLink.style.fontWeight="bold";
-   item.appendChild(publicLink);
+   const publicLink=document.createElement("a");publicLink.href="public.html?card="+encodeURIComponent(profile.card_code);publicLink.target="_blank";publicLink.rel="noopener noreferrer";publicLink.textContent="Open Public Page";publicLink.style.display="inline-block";publicLink.style.margin="12px 0 0 8px";publicLink.style.color="#08794f";publicLink.style.fontWeight="bold";item.appendChild(publicLink);
   }else{
-   const noCard=document.createElement("div");
-   noCard.className="profile-meta";
-   noCard.textContent="Assign a physical card before opening the public page.";
-   item.appendChild(noCard);
+   const noCard=document.createElement("div");noCard.className="profile-meta";noCard.textContent="Assign a physical card before opening the public page.";item.appendChild(noCard);
   }
-
   list.appendChild(item);
  });
 }
 
 async function togglePublish(profile){
- if(!profile.card_code){
-  alert("Please assign a physical card to this customer before publishing.");
-  return;
- }
-
+ if(!profile.card_code){alert("Please assign a physical card to this customer before publishing.");return;}
  const newStatus=!profile.is_published;
- const {error}=await db
-  .from("profile")
-  .update({is_published:newStatus})
-  .eq("id",profile.id);
-
- if(error){
-  alert("Could not update publish status: "+error.message);
-  return;
- }
-
+ const {error}=await db.from("profile").update({is_published:newStatus}).eq("id",profile.id);
+ if(error){alert("Could not update publish status: "+error.message);return;}
  alert(newStatus?"Profile published successfully!":"Profile unpublished successfully!");
  await loadProfiles();
 }
 
+async function loadCardOptions(profileId,currentCode){
+ const select=document.getElementById("card_code");
+ const info=document.getElementById("cardInfo");
+ select.innerHTML='<option value="">No card assigned</option>';
+ info.textContent="Loading registered cards...";
+ const [{data:cards,error:cardsError},{data:profiles,error:profilesError}]=await Promise.all([
+  db.from("cards").select("card_code,profile_id").order("card_code"),
+  db.from("profile").select("id,card_code")
+ ]);
+ if(cardsError||profilesError){
+  info.textContent="Could not load cards: "+(cardsError||profilesError).message;
+  return false;
+ }
+ const usedByOtherProfiles=new Set((profiles||[]).filter(p=>p.id!==profileId&&p.card_code).map(p=>p.card_code));
+ const available=(cards||[]).filter(c=>{
+  const assignedElsewhere=(c.profile_id!==null&&c.profile_id!==profileId);
+  return !assignedElsewhere&&!usedByOtherProfiles.has(c.card_code);
+ });
+ if(currentCode&&!available.some(c=>c.card_code===currentCode)){
+  available.unshift({card_code:currentCode,profile_id:profileId});
+ }
+ available.forEach(c=>{
+  const option=document.createElement("option");
+  option.value=c.card_code;
+  option.textContent=c.card_code+(c.card_code===currentCode?" (Current card)":" (Available)");
+  select.appendChild(option);
+ });
+ select.value=currentCode||"";
+ info.textContent="Only unassigned cards and this profile's current card are shown. Select “No card assigned” to release the current card.";
+ return true;
+}
+
 async function editProfile(id){
  hideMessage("saveMsg");
- const {data,error}=await db
-  .from("profile")
-  .select("*")
-  .eq("id",id)
-  .single();
-
- if(error){
-  showMessage("saveMsg","Could not open profile: "+error.message,"error");
-  return;
- }
-
+ const {data,error}=await db.from("profile").select("*").eq("id",id).single();
+ if(error){showMessage("saveMsg","Could not open profile: "+error.message,"error");return;}
  editingId=data.id;
- fields.forEach(field=>{
-  document.getElementById(field).value=data[field]||"";
- });
-
+ originalCardCode=data.card_code||null;
+ fields.forEach(field=>{document.getElementById(field).value=data[field]||"";});
  if(currentRole==="admin"){
   document.getElementById("reseller_id").value=data.reseller_id||"";
+  document.getElementById("cardAssignment").style.display="block";
+  const loaded=await loadCardOptions(data.id,originalCardCode);
+  if(!loaded){showMessage("saveMsg","Profile opened, but card options could not be loaded. Do not save a card change until this is fixed.","error");}
  }
-
  document.getElementById("formTitle").textContent="Edit Profile #"+data.id;
  document.getElementById("newButton").style.display="inline-block";
  document.getElementById("creator").scrollIntoView({behavior:"smooth"});
 }
 
 function newProfile(){
- editingId=null;
- clearForm();
+ editingId=null;originalCardCode=null;clearForm();
  document.getElementById("formTitle").textContent="Create Business Multi-Link";
  document.getElementById("newButton").style.display="none";
+ if(currentRole==="admin"){
+  document.getElementById("cardAssignment").style.display="none";
+  document.getElementById("card_code").innerHTML='<option value="">No card assigned</option>';
+ }
 }
 
 function clearForm(){
  fields.forEach(field=>document.getElementById(field).value="");
- if(currentRole==="admin")document.getElementById("reseller_id").value="";
+ if(currentRole==="admin"){
+  document.getElementById("reseller_id").value="";
+  document.getElementById("card_code").value="";
+ }
  hideMessage("saveMsg");
+}
+
+async function saveCardAssignment(profileId,newCode){
+ const {data:profileData,error:profileReadError}=await db.from("profile").select("card_code").eq("id",profileId).single();
+ if(profileReadError)throw new Error("Could not verify current card: "+profileReadError.message);
+ const oldCode=profileData.card_code||null;
+ if(oldCode===newCode)return;
+
+ if(newCode){
+  const {data:card,error:cardError}=await db.from("cards").select("card_code,profile_id").eq("card_code",newCode).maybeSingle();
+  if(cardError)throw new Error("Could not verify selected card: "+cardError.message);
+  if(!card)throw new Error("Selected card is not registered in Cards Management.");
+  if(card.profile_id!==null&&card.profile_id!==profileId)throw new Error("This card is already assigned to another profile.");
+  const {data:otherProfiles,error:otherError}=await db.from("profile").select("id").eq("card_code",newCode).neq("id",profileId);
+  if(otherError)throw new Error("Could not verify card ownership: "+otherError.message);
+  if(otherProfiles&&otherProfiles.length)throw new Error("This card is already attached to another customer profile.");
+ }
+
+ // Release the old card first, then assign the new card, then update the profile link.
+ if(oldCode){
+  const {error:releaseError}=await db.from("cards").update({profile_id:null,claimed_by:null,claimed_at:null}).eq("card_code",oldCode).eq("profile_id",profileId);
+  if(releaseError)throw new Error("Could not release the old card: "+releaseError.message);
+ }
+ if(newCode){
+  const {error:assignError}=await db.from("cards").update({profile_id:profileId,claimed_at:new Date().toISOString()}).eq("card_code",newCode).is("profile_id",null);
+  if(assignError)throw new Error("Old card was released, but new card assignment failed: "+assignError.message);
+  const {data:verifyCard,error:verifyError}=await db.from("cards").select("profile_id").eq("card_code",newCode).single();
+  if(verifyError||!verifyCard||verifyCard.profile_id!==profileId)throw new Error("Could not confirm the new card assignment. Please refresh and check Cards Management.");
+ }
+ const {error:updateProfileError}=await db.from("profile").update({card_code:newCode}).eq("id",profileId);
+ if(updateProfileError)throw new Error("Card table updated, but profile link update failed: "+updateProfileError.message);
 }
 
 async function saveProfile(){
  if(!currentUser||!currentRole)return;
-
  const businessName=document.getElementById("business_name").value.trim();
- if(!businessName){
-  showMessage("saveMsg","Please enter the Business / Shop Name.","error");
-  return;
- }
-
+ if(!businessName){showMessage("saveMsg","Please enter the Business / Shop Name.","error");return;}
  const profile={};
- fields.forEach(field=>{
-  profile[field]=document.getElementById(field).value.trim()||null;
- });
-
+ fields.forEach(field=>{profile[field]=document.getElementById(field).value.trim()||null;});
  let result;
-
  if(editingId!==null){
-  if(currentRole==="admin"){
-   profile.reseller_id=
-    document.getElementById("reseller_id").value.trim()||null;
-  }
+  if(currentRole==="admin")profile.reseller_id=document.getElementById("reseller_id").value.trim()||null;
   result=await db.from("profile").update(profile).eq("id",editingId);
+  if(result.error){showMessage("saveMsg","Could not save profile: "+result.error.message,"error");return;}
+  if(currentRole==="admin"){
+   const selectedCode=document.getElementById("card_code").value||null;
+   try{await saveCardAssignment(editingId,selectedCode);}
+   catch(err){showMessage("saveMsg","Profile details saved, but card assignment needs attention: "+err.message,"error");await loadProfiles();return;}
+  }
  }else{
   profile.created_by=currentUser.id;
   profile.is_published=false;
-
-  if(currentRole==="reseller"){
-   profile.reseller_id=currentUser.id;
-  }else{
-   profile.reseller_id=
-    document.getElementById("reseller_id").value.trim()||null;
-  }
-
+  if(currentRole==="reseller")profile.reseller_id=currentUser.id;
+  else profile.reseller_id=document.getElementById("reseller_id").value.trim()||null;
   result=await db.from("profile").insert(profile);
+  if(result.error){showMessage("saveMsg","Could not save: "+result.error.message,"error");return;}
  }
-
- if(result.error){
-  showMessage("saveMsg","Could not save: "+result.error.message,"error");
-  return;
- }
-
- showMessage("saveMsg",
-  editingId!==null?"Profile updated successfully!":"New profile saved successfully!",
-  "success");
-
+ showMessage("saveMsg",editingId!==null?"Profile updated successfully!":"New profile saved successfully!","success");
  newProfile();
  await loadProfiles();
 }
 
 async function logoutUser(){
- await db.auth.signOut();
- currentUser=null;
- currentRole=null;
- editingId=null;
+ await db.auth.signOut();currentUser=null;currentRole=null;editingId=null;originalCardCode=null;
  document.getElementById("app").style.display="none";
  document.getElementById("login").style.display="block";
 }
-
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
-  currentUser=null;
-  currentRole=null;
+  currentUser=null;currentRole=null;
   document.getElementById("app").style.display="none";
   document.getElementById("login").style.display="block";
  }
 });
-
 loadUser();
 </script>
 </body>
