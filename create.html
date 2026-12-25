@@ -202,7 +202,7 @@ async function loadUser(){
  document.getElementById("creator").style.display="block";
  document.getElementById("userInfo").textContent=user.email+" | Role: "+currentRole.toUpperCase();
  document.getElementById("resellerField").style.display=currentRole==="admin"?"block":"none";
- document.getElementById("cardAssignment").style.display=currentRole==="admin"?"block":"none";
+ document.getElementById("cardAssignment").style.display="none";
  await loadProfiles();
 }
 
@@ -268,23 +268,39 @@ async function loadCardOptions(profileId,currentCode){
   select.appendChild(option);
  });
  select.value=currentCode||"";
- info.textContent="Only unassigned cards and this profile's current card are shown. Select “No card assigned” to release the current card.";
+ info.textContent=currentRole==="admin"?"Admin can manage all available cards.":"Only cards allotted to your reseller account and this profile's current card are shown. You can release your current card.";
  return true;
 }
 
 async function editProfile(id){
  hideMessage("saveMsg");
+
  const {data,error}=await db.from("profile").select("*").eq("id",id).single();
- if(error){showMessage("saveMsg","Could not open profile: "+error.message,"error");return;}
+
+ if(error){
+  showMessage("saveMsg","Could not open profile: "+error.message,"error");
+  return;
+ }
+
  editingId=data.id;
  originalCardCode=data.card_code||null;
- fields.forEach(field=>{document.getElementById(field).value=data[field]||"";});
+
+ fields.forEach(field=>{
+  document.getElementById(field).value=data[field]||"";
+ });
+
  if(currentRole==="admin"){
   document.getElementById("reseller_id").value=data.reseller_id||"";
-  document.getElementById("cardAssignment").style.display="block";
-  const loaded=await loadCardOptions(data.id,originalCardCode);
-  if(!loaded){showMessage("saveMsg","Profile opened, but card options could not be loaded. Do not save a card change until this is fixed.","error");}
  }
+
+ document.getElementById("cardAssignment").style.display="block";
+
+ const loaded=await loadCardOptions(data.id,originalCardCode);
+
+ if(!loaded){
+  showMessage("saveMsg","Profile opened, but card options could not be loaded. Do not save a card change until this is fixed.","error");
+ }
+
  document.getElementById("formTitle").textContent="Edit Profile #"+data.id;
  document.getElementById("newButton").style.display="inline-block";
  document.getElementById("creator").scrollIntoView({behavior:"smooth"});
@@ -294,18 +310,16 @@ function newProfile(){
  editingId=null;originalCardCode=null;clearForm();
  document.getElementById("formTitle").textContent="Create Business Multi-Link";
  document.getElementById("newButton").style.display="none";
- if(currentRole==="admin"){
-  document.getElementById("cardAssignment").style.display="none";
-  document.getElementById("card_code").innerHTML='<option value="">No card assigned</option>';
- }
+ document.getElementById("cardAssignment").style.display="none";
+document.getElementById("card_code").innerHTML='<option value="">No card assigned</option>';
 }
 
 function clearForm(){
  fields.forEach(field=>document.getElementById(field).value="");
  if(currentRole==="admin"){
-  document.getElementById("reseller_id").value="";
-  document.getElementById("card_code").value="";
- }
+ document.getElementById("reseller_id").value="";
+}
+document.getElementById("card_code").value="";
  hideMessage("saveMsg");
 }
 
@@ -351,11 +365,14 @@ async function saveProfile(){
   if(currentRole==="admin")profile.reseller_id=document.getElementById("reseller_id").value.trim()||null;
   result=await db.from("profile").update(profile).eq("id",editingId);
   if(result.error){showMessage("saveMsg","Could not save profile: "+result.error.message,"error");return;}
-  if(currentRole==="admin"){
-   const selectedCode=document.getElementById("card_code").value||null;
-   try{await saveCardAssignment(editingId,selectedCode);}
-   catch(err){showMessage("saveMsg","Profile details saved, but card assignment needs attention: "+err.message,"error");await loadProfiles();return;}
-  }
+  const selectedCode=document.getElementById("card_code").value||null;
+try{
+ await saveCardAssignment(editingId,selectedCode);
+}catch(err){
+ showMessage("saveMsg","Profile details saved, but card assignment needs attention: "+err.message,"error");
+ await loadProfiles();
+ return;
+}
  }else{
   profile.created_by=currentUser.id;
   profile.is_published=false;
