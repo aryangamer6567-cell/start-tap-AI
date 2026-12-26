@@ -4,352 +4,324 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#087b55">
-<title>START TAP | Business Profile</title>
+<title>START TAP — Business Links</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f5f8f6;
-  color: #18382d;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f3f6fb;
+  color: #172b45;
+  min-height: 100vh;
 }
 
-header {
-  background: #087b55;
+.header {
+  background: #102a43;
   color: white;
   text-align: center;
-  padding: 25px 15px;
+  padding: 30px 15px 55px;
 }
 
 .brand {
-  font-size: 25px;
+  font-size: 27px;
   font-weight: 800;
-  letter-spacing: 1px;
-  margin: 0;
+  letter-spacing: 2px;
 }
 
 .tagline {
-  font-size: 13px;
-  margin: 7px 0 0;
-  color: #e1f4eb;
+  margin-top: 9px;
+  font-size: 14px;
+  color: #dce6f2;
 }
 
-main {
+.container {
   width: 100%;
   max-width: 460px;
-  margin: 35px auto;
+  margin: -35px auto 30px;
   padding: 0 16px;
 }
 
-.card {
+.profile-card {
   background: white;
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 30px 22px;
   text-align: center;
-  box-shadow: 0 5px 25px rgba(20, 60, 43, 0.07);
-  border: 1px solid #e9f0ec;
+  box-shadow: 0 8px 30px rgba(16, 42, 67, 0.09);
 }
 
-.profile-icon {
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 18px;
-  background: #e5f5ed;
-  color: #087b55;
+.logo {
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
+  background: #e8eef7;
+  color: #102a43;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
-  font-weight: bold;
+  margin: 0 auto 18px;
+  font-size: 25px;
+  font-weight: 800;
+  border: 2px solid #d4dfed;
 }
 
-#shopName {
-  color: #173d2e;
-  font-size: 25px;
-  line-height: 1.3;
-  margin: 0 0 9px;
+.business-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: #102a43;
   overflow-wrap: anywhere;
 }
 
-#category {
+.category {
   display: inline-block;
-  color: #087b55;
-  background: #eaf6ef;
-  border-radius: 30px;
+  margin-top: 12px;
   padding: 7px 15px;
-  font-size: 13px;
-  font-weight: bold;
-  margin: 0 0 12px;
+  border-radius: 20px;
+  background: #edf2f8;
+  color: #34516f;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-#address {
-  color: #718078;
+.address {
+  margin-top: 15px;
+  color: #64748b;
   font-size: 14px;
-  line-height: 1.6;
-  margin: 8px 0 0;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .section-title {
-  color: #64766c;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin: 27px 0 13px;
+  text-align: center;
+  margin: 26px 0 14px;
+  font-size: 15px;
+  color: #64748b;
+  font-weight: 700;
 }
 
 .links {
-  display: grid;
-  gap: 11px;
-  margin-top: 23px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.links a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 49px;
-  padding: 13px 16px;
-  border-radius: 11px;
-  background: #087b55;
-  color: white;
+.link-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
   text-decoration: none;
   font-size: 15px;
-  font-weight: bold;
-  transition: background 0.2s, transform 0.2s;
+  font-weight: 700;
+  background: white;
+  color: #102a43;
+  border: 1px solid #d9e2ef;
+  transition: 0.2s;
+  overflow-wrap: anywhere;
 }
 
-.links a:hover {
-  background: #066442;
-  transform: translateY(-1px);
+.link-button:hover {
+  background: #edf2f8;
 }
 
-.links a:focus-visible {
-  outline: 3px solid #9dd9bb;
-  outline-offset: 3px;
+.link-button.primary {
+  background: #102a43;
+  color: white;
+  border-color: #102a43;
 }
 
-.links a.secondary {
-  background: #edf6f0;
-  color: #087b55;
-  border: 1px solid #dcece2;
+.link-button.primary:hover {
+  background: #1d4265;
 }
 
-.links a.secondary:hover {
-  background: #dff0e5;
-}
-
-#message {
-  padding: 20px 8px;
-  color: #62736a;
+.footer {
   text-align: center;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-footer {
-  text-align: center;
-  color: #87938c;
+  color: #8a99aa;
   font-size: 12px;
-  padding: 25px 15px;
+  padding: 25px 10px 35px;
 }
 
-footer strong {
-  color: #087b55;
+.footer strong {
+  color: #102a43;
+  letter-spacing: 1px;
 }
 
-@media (max-width: 480px) {
-  header {
-    padding: 22px 12px;
-  }
+.message {
+  text-align: center;
+  background: white;
+  padding: 25px 18px;
+  border-radius: 15px;
+  color: #52657b;
+  line-height: 1.6;
+  box-shadow: 0 5px 20px rgba(16, 42, 67, 0.06);
+}
 
-  main {
-    margin: 22px auto;
-  }
-
-  .card {
-    padding: 26px 18px;
-  }
-
-  #shopName {
-    font-size: 23px;
-  }
+.hidden {
+  display: none;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1 class="brand">START TAP</h1>
-  <p class="tagline">One Tap. All Your Business Links.</p>
+<header class="header">
+  <div class="brand">START TAP</div>
+  <div class="tagline">One Tap. All Your Business Links.</div>
 </header>
 
-<main>
-  <div class="card">
+<main class="container">
+  <section class="profile-card">
+    <div class="logo">ST</div>
+    <h1 class="business-name" id="businessName">Loading...</h1>
+    <div class="category hidden" id="category"></div>
+    <p class="address hidden" id="address"></p>
+  </section>
 
-    <div id="message">Loading business profile...</div>
-
-    <div id="business" style="display:none">
-
-      <div class="profile-icon">ST</div>
-
-      <h2 id="shopName"></h2>
-
-      <p id="category" style="display:none"></p>
-
-      <p id="address"></p>
-
-      <p class="section-title">Connect With Us</p>
-
-      <div class="links" id="links"></div>
-
-    </div>
-
-  </div>
+  <h2 class="section-title hidden" id="sectionTitle">CONNECT WITH US</h2>
+  <div class="links" id="links"></div>
+  <div class="message hidden" id="message"></div>
 </main>
 
-<footer>
+<footer class="footer">
   Powered by <strong>START TAP</strong>
 </footer>
 
 <script>
-const SUPABASE_URL =
-"https://hbcdohogjczyogsgzssc.supabase.co";
+const SUPABASE_URL = "https://hbcdohogjczyogsgzssc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
 
-const SUPABASE_KEY =
-"sb_publishable_ftjaVmtdluEb5IYqHfrLPQ_GUPDK0O9";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const businessName = document.getElementById("businessName");
+const category = document.getElementById("category");
+const address = document.getElementById("address");
+const links = document.getElementById("links");
+const message = document.getElementById("message");
+const sectionTitle = document.getElementById("sectionTitle");
 
-function addLink(label, url, secondary = false) {
-  if (!url) return;
+function showMessage(text) {
+  message.textContent = text;
+  message.classList.remove("hidden");
+}
+
+function addLink(label, url, primary = false) {
+  if (!url || !String(url).trim()) return;
+
+  let finalUrl = String(url).trim();
+
+  if (label === "Call Now") {
+    finalUrl = "tel:" + finalUrl.replace(/[^\d+]/g, "");
+  } else if (label === "WhatsApp") {
+    let number = finalUrl.replace(/[^\d]/g, "");
+    if (!number.startsWith("91") && number.length === 10) {
+      number = "91" + number;
+    }
+    finalUrl = "https://wa.me/" + number;
+  } else if (!/^https?:\/\//i.test(finalUrl)) {
+    finalUrl = "https://" + finalUrl;
+  }
+
+  if (!/^(https?:\/\/|tel:)/i.test(finalUrl)) return;
 
   const a = document.createElement("a");
+  a.className = "link-button" + (primary ? " primary" : "");
   a.textContent = label;
+  a.href = finalUrl;
 
-  if (url.startsWith("tel:")) {
-    a.href = url;
-  } else {
-    try {
-      const parsed = new URL(url);
-
-      if (!["http:", "https:"].includes(parsed.protocol)) return;
-
-      a.href = parsed.href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-    } catch {
-      return;
-    }
+  if (!finalUrl.startsWith("tel:")) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
   }
 
-  if (secondary) {
-    a.classList.add("secondary");
-  }
-
-  document.getElementById("links").appendChild(a);
+  links.appendChild(a);
 }
 
 async function loadBusiness() {
-  const message = document.getElementById("message");
-
   try {
-    const code = new URLSearchParams(location.search).get("card");
+    const params = new URLSearchParams(window.location.search);
+    const cardCode = params.get("card");
 
-    if (!code) {
-      message.textContent = "Card code is missing.";
+    if (!cardCode) {
+      businessName.textContent = "START TAP";
+      showMessage("Please scan a valid START TAP QR code.");
       return;
     }
 
     const { data: card, error: cardError } = await db
       .from("cards")
-      .select("profile_id")
-      .eq("card_code", code)
+      .select("card_code, profile_id")
+      .eq("card_code", cardCode)
       .maybeSingle();
 
-    if (cardError || !card || !card.profile_id) {
-      message.textContent =
-      "This card is not assigned to a business.";
+    if (cardError) throw cardError;
+
+    if (!card || !card.profile_id) {
+      businessName.textContent = "Card Not Assigned";
+      showMessage("This START TAP card is not currently assigned to a business.");
       return;
     }
 
-    const { data: p, error } = await db
+    const { data: profile, error: profileError } = await db
       .from("profile")
-      .select("business_name,business_category,phone,whatsapp,instagram,facebook,google_review,website,youtube,business_address")
+      .select("*")
       .eq("id", card.profile_id)
       .eq("is_published", true)
+      .eq("is_active", true)
       .maybeSingle();
 
-    if (error || !p) {
-      message.textContent =
-      "This business profile is not published yet.";
+    if (profileError) throw profileError;
+
+    if (!profile) {
+      businessName.textContent = "Page Not Available";
+      showMessage("This business page is not published or is currently inactive.");
       return;
     }
 
-    message.style.display = "none";
-    document.getElementById("business").style.display = "block";
+    businessName.textContent = profile.business_name || "Business";
 
-    document.getElementById("shopName").textContent =
-    p.business_name || "Business";
-
-    const category = document.getElementById("category");
-
-    if (p.business_category) {
-      category.textContent = p.business_category;
-      category.style.display = "inline-block";
+    if (profile.business_category) {
+      category.textContent = profile.business_category;
+      category.classList.remove("hidden");
     }
 
-    document.getElementById("address").textContent =
-    p.business_address || "";
-
-    const phone = (p.phone || "").replace(/[^\d+]/g, "");
-    const wa = (p.whatsapp || "").replace(/\D/g, "");
-
-    if (phone) addLink("☎  Call Now", "tel:" + phone);
-
-    if (wa) {
-      addLink(
-        "WhatsApp",
-        "https://wa.me/" + wa
-      );
+    if (profile.business_address) {
+      address.textContent = profile.business_address;
+      address.classList.remove("hidden");
     }
 
-    addLink("Instagram", p.instagram, true);
-    addLink("Facebook", p.facebook, true);
-    addLink("Google Review", p.google_review, true);
-    addLink("Visit Website", p.website, true);
-    addLink("YouTube", p.youtube, true);
+    addLink("Call Now", profile.phone, true);
+    addLink("WhatsApp", profile.whatsapp || profile.phone, true);
+    addLink("Instagram", profile.instagram);
+    addLink("Facebook", profile.facebook);
+    addLink("Google Review", profile.google_review);
+    addLink("Visit Website", profile.website);
+    addLink("YouTube", profile.youtube);
 
-    if (p.business_address) {
+    if (profile.business_address) {
       addLink(
         "Get Directions",
         "https://www.google.com/maps/search/?api=1&query=" +
-        encodeURIComponent(p.business_address),
-        true
+        encodeURIComponent(profile.business_address)
       );
     }
 
-    if (!document.getElementById("links").children.length) {
-      document.querySelector(".section-title").style.display = "none";
+    if (links.children.length > 0) {
+      sectionTitle.classList.remove("hidden");
+    } else {
+      showMessage("Business links will be available soon.");
     }
 
-  } catch (err) {
-    message.textContent =
-    "Unable to load this business profile. Please try again.";
-    console.error(err);
+  } catch (error) {
+    console.error("START TAP error:", error);
+    businessName.textContent = "Something Went Wrong";
+    showMessage("Unable to load this business page. Please try again later.");
   }
 }
 
