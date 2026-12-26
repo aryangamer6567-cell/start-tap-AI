@@ -6,34 +6,38 @@
 <title>START TAP | Multi-Link Creator</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+
+<style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f0f7f4;color:#173b30}
-header{background:linear-gradient(120deg,#075d43,#10a477);color:white;padding:24px}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172b45}
+header{background:linear-gradient(120deg,#102a43,#243f5b);color:white;padding:24px}
 header h1{margin:0;font-size:27px}
-header p{margin:7px 0 0;color:#d8fff0}
+header p{margin:7px 0 0;color:#dbeafe}
 main{max-width:950px;margin:28px auto;padding:0 15px}
-.card{background:white;padding:24px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 22px #173b3010}
-h2{margin-top:0;color:#08794f}
+.card{background:white;padding:24px;border-radius:16px;margin-bottom:20px;box-shadow:0 5px 22px #102a4310}
+h2{margin-top:0;color:#102a43}
 label{display:block;font-weight:bold;margin:15px 0 7px}
-input,select{width:100%;padding:13px;border:1px solid #cbded4;border-radius:9px;font-size:15px;background:white}
-button{border:0;border-radius:9px;padding:12px 18px;background:#08794f;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:8px 5px 0 0}
-button:hover{background:#05613e}
-.secondary{background:#64756d}
+input,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;background:white;color:#172b45}
+button{border:0;border-radius:9px;padding:12px 18px;background:#102a43;color:white;font-weight:bold;font-size:14px;cursor:pointer;margin:8px 5px 0 0}
+button:hover{background:#243f5b}
+.secondary{background:#64748b}
 .editbtn{background:#1768a5}
 .unpublish{background:#b7791f}
-.publicbtn{background:#08794f}
+.publicbtn{background:#102a43}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .message{padding:12px;border-radius:8px;margin-top:14px;display:none;overflow-wrap:anywhere}
 .error{background:#ffe9e9;color:#a52222}
 .success{background:#e3f8ed;color:#12643d}
-.small{font-size:13px;color:#66776e;line-height:1.5}
-.profile-item{border:1px solid #dce9e1;border-radius:10px;padding:14px;margin:12px 0}
+.small{font-size:13px;color:#64748b;line-height:1.5}
+.profile-item{border:1px solid #dce4ee;border-radius:10px;padding:14px;margin:12px 0}
 .profile-item strong{font-size:16px}
-.profile-meta{font-size:13px;color:#66776e;margin-top:6px;line-height:1.7}
+.profile-meta{font-size:13px;color:#64748b;margin-top:6px;line-height:1.7}
 #app,#creator{display:none}
-.card-assignment{background:#f3faf6;border:1px solid #cfe5d8;padding:14px;border-radius:10px;margin:18px 0}
+.card-assignment{background:#f1f5f9;border:1px solid #cbd5e1;padding:14px;border-radius:10px;margin:18px 0}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+</style>
+
 </style>
 </head>
 <body>
