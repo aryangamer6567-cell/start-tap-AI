@@ -31,6 +31,7 @@ header strong{font-size:21px;letter-spacing:.4px}
 aside{width:225px;background:white;padding:20px 13px;border-right:1px solid #e1e8f0}
 .nav{display:block;width:100%;text-align:left;background:transparent;padding:13px;border-radius:10px;color:#486581;margin-bottom:6px}
 .nav.active,.nav:hover{background:#e8eef6;color:#102a43}
+.qr-only>.panel:not(:last-child){display:none}
 main{padding:27px;width:100%;max-width:1300px;margin:auto}
 .welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{margin:0 0 8px;font-size:27px;color:#102a43}
@@ -100,6 +101,7 @@ h1{font-size:23px}
 <button class="nav" data-page="resellers">Resellers</button>
 <button class="nav" data-page="customers">Customers</button>
 <button class="nav" data-page="cards">Cards</button>
+<button class="nav" data-page="qr">QR Code Generator</button>
 <button class="nav" data-page="sales">Sales & Stock</button>
 </aside>
 
@@ -120,7 +122,9 @@ h1{font-size:23px}
 <div class="card"><h3>Published Profiles</h3><div class="number" id="publishedCount">—</div></div>
 </div>
 <div class="status">✓ Admin account verified. Database connection established.</div>
-<div class="panel">
+</div>
+<div id="qrManager" class="hidden">
+<div class="panel" id="qrGeneratorPanel">
 <h2>START TAP Admin Panel</h2>
 <p>Manage resellers, customers, physical cards and digital business profiles from one place.</p>
 <p id="dataMessage" class="muted">Loading database information...</p>
@@ -1133,9 +1137,10 @@ document.getElementById("resellerSection").classList.toggle("hidden",page !== "r
 document.getElementById("generalSection").classList.toggle("hidden",overview || page === "resellers");
 
 const titles = {
-customers:["Customer Management","Business profiles stored in your START TAP database."],
-cards:["Card Management","Register physical cards and assign them to customer profiles."],
-sales:["Sales & Stock","Record card purchases, individual card costs, sales, payments and stock reports."]
+  customers:["Customer Management","Business profiles stored in your START TAP database."],
+  cards:["Card Management","Register physical cards and assign them to customer profiles."],
+  qr:["QR Code Generator","Generate and download QR codes for registered physical cards."],
+  sales:["Sales & Stock","Record card purchases, individual card costs, sales, payments and stock reports."]
 };
 
 if(overview) {
@@ -1150,14 +1155,17 @@ document.getElementById("panelText").textContent = titles[page][1];
 
 const showProfiles = page === "customers";
 const showCards = page === "cards";
+const showQr = page === "qr";
 const showSales = page === "sales";
 
 document.getElementById("profileTable").classList.toggle("hidden",!showProfiles);
 document.getElementById("cardManager").classList.toggle("hidden",!showCards);
+document.getElementById("qrManager").classList.toggle("hidden",!showQr);
 document.getElementById("salesManager").classList.toggle("hidden",!showSales);
 
 if(showProfiles) await loadProfiles();
 if(showCards) await loadCards();
+if(showQr) await loadCards();
 if(showSales) await loadSalesStock();
 }
 }));
