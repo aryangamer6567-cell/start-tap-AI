@@ -1154,18 +1154,17 @@ document.getElementById("panelTitle").textContent = titles[page][0];
 document.getElementById("panelText").textContent = titles[page][1];
 
 const showProfiles = page === "customers";
-const showCards = page === "cards";
+const showCards = page === "cards" || page === "qr";
 const showQr = page === "qr";
 const showSales = page === "sales";
 
 document.getElementById("profileTable").classList.toggle("hidden",!showProfiles);
 document.getElementById("cardManager").classList.toggle("hidden",!showCards);
-document.getElementById("qrManager").classList.toggle("hidden",!showQr);
+document.getElementById("cardManager").classList.toggle("qr-only",showQr);
 document.getElementById("salesManager").classList.toggle("hidden",!showSales);
 
 if(showProfiles) await loadProfiles();
 if(showCards) await loadCards();
-if(showQr) await loadCards();
 if(showSales) await loadSalesStock();
 }
 }));
