@@ -777,7 +777,7 @@ document.getElementById("generateQrButton").addEventListener("click", () => {
   }
 
   currentQrCode = cardCode;
-  const publicUrl = "https://aryangamer6567-cell.github.io/start-tap-AI/public.html?card=" + encodeURIComponent(cardCode);
+  const publicUrl = window.location.origin + "/public.html?card=" + encodeURIComponent(cardCode);
   box.innerHTML = "";
   document.getElementById("qrCardName").textContent = "START TAP — " + cardCode;
   document.getElementById("qrResult").style.display = "block";
